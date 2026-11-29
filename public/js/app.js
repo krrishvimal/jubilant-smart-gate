@@ -99,8 +99,9 @@ const I18N = {
     meta_driver: "Driver Name:",
     meta_mobile: "Driver Mobile:",
     meta_dl: "Driving License:",
-    btn_new_visit: "Start New Arrival Visit",
-    btn_chk_new_visit: "Start New Visit",
+    btn_next_vehicle: "Next Vehicle in Lane",
+    btn_new_visit: "Next Vehicle in Lane",
+    btn_chk_new_visit: "Next Vehicle in Lane",
     btn_auth_title: "AUTHORIZE ENTRY & RAISE BARRIER",
     btn_auth_sub: "Physical frisking completed & verified",
     btn_emergency: "[SIMULATED] Emergency Gate Lockdown",
@@ -192,8 +193,9 @@ const I18N = {
     meta_driver: "चालक का नाम:",
     meta_mobile: "चालक का मोबाइल:",
     meta_dl: "ड्राइविंग लाइसेंस:",
-    btn_new_visit: "नई आगमन यात्रा शुरू करें",
-    btn_chk_new_visit: "नई यात्रा शुरू करें",
+    btn_next_vehicle: "लेन में अगला वाहन",
+    btn_new_visit: "लेन में अगला वाहन",
+    btn_chk_new_visit: "लेन में अगला वाहन",
     btn_auth_title: "प्रवेश अधिकृत करें एवं बैरियर उठाएं",
     btn_auth_sub: "शारीरिक तलाशी पूर्ण एवं सत्यापित",
     btn_emergency: "[सिम्युलेटेड] आपातकालीन गेट लॉकडाउन",
@@ -1378,34 +1380,40 @@ async function handleGuardApproval() {
 }
 
 /**
- * Start New Arrival Visit for Vehicle (Codex Kiosk action)
+ * Lane Queue & Next Vehicle Flow (Real Gate Operation)
  */
-function startNewArrivalVisit() {
-  if (!state.currentVehicle) {
-    showToast('Please select or scan a vehicle first.', 'warning');
-    return;
-  }
+const VEHICLE_LANE_QUEUE = [
+  'GJ16AV7807', // Tanker 1: Acetic Anhydride - Gantry Bay 03 (Compliant)
+  'UP14BT8899', // Tanker 2: Expired Fitness (Critical Statutory Lockout)
+  'MH04AZ1234', // Tanker 3: Hazchem Endorsement Missing on DL
+  'DL01AA5555'  // Tanker 4: Expired Commercial Insurance
+];
+
+function advanceNextVehicleInLane() {
   const isHi = (state.currentLanguage === 'hi');
+  const prevVehicle = state.currentVehicle;
 
-  // Reset all prior inspection inputs when a new visit starts (Codex point 1)
-  state.activeInspection = null;
-  state.itemOverrides = {};
-  state.friskingDone = false;
-  state.alcoholDetected = false;
-  state.mobileDeposited = false;
-  state.newArrivalPending = true;
+  // Find next vehicle in the queue
+  let currentIdx = VEHICLE_LANE_QUEUE.indexOf(state.currentVehicle);
+  if (currentIdx === -1) currentIdx = 0;
+  const nextIdx = (currentIdx + 1) % VEHICLE_LANE_QUEUE.length;
+  const nextPlate = VEHICLE_LANE_QUEUE[nextIdx];
 
-  // Immediately disable approval and render loading state
-  renderLoadingOrFailedState(state.currentVehicle, null);
+  // Load the next vehicle into lane 1 ANPR feed
+  loadVehiclePreset(nextPlate);
 
-  evaluateCurrentVehicle({ newArrival: true });
   showToast(
     isHi 
-      ? `वाहन ${state.currentVehicle} के लिए नया आगमन शुरू हुआ: पिछला पास रीसेट, नई जाँच के लिए तैयार!` 
-      : `New Arrival Visit started for ${state.currentVehicle}: Previous pass reset, ready for fresh inspection!`,
-    'success',
-    4000
+      ? `लेन 1 साफ़ • ANPR कैमरे ने अगला वाहन पहचाना: ${nextPlate}` 
+      : `Lane 1 Cleared (${prevVehicle} passed gate) • ANPR Camera Detected: ${nextPlate}`,
+    'info',
+    5000
   );
+}
+
+// Backward-compatible alias
+function startNewArrivalVisit() {
+  advanceNextVehicleInLane();
 }
 
 /**

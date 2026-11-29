@@ -139,8 +139,8 @@
               <button class="btn btn-primary" id="btnScanPlate">
                 <span id="i18n_btn_inspect">Inspect Vehicle</span>
               </button>
-              <button class="btn btn-secondary" id="btnNewArrivalVisit" onclick="startNewArrivalVisit()" title="Start New Return Trip for Vehicle / नई आगमन यात्रा शुरू करें">
-                <span>&#128260;</span> <span id="i18n_btn_new_visit">Start New Arrival Visit</span>
+              <button class="btn btn-secondary" id="btnNewArrivalVisit" onclick="advanceNextVehicleInLane()" title="Scan Next Vehicle in Queue / अगले वाहन की जाँच करें">
+                <span>&#10145;</span> <span id="i18n_btn_next_vehicle">Next Vehicle in Lane</span>
               </button>
             </div>
             <!-- Quick Demo Scenario Pills for Instant Testing -->
@@ -273,8 +273,8 @@
           <button class="filter-btn walkaround" id="btnVerifyWalkaround" onclick="verifyAllPhysicalChecks()" title="Guard physically verified physical checks OK">
             <span>&#10004;&#10004;</span> <span id="i18n_btn_walkaround">Record Walkaround Complete (Pass Physical Checks)</span>
           </button>
-          <button class="filter-btn new-visit" id="btnChecklistNewVisit" onclick="startNewArrivalVisit()" title="Start New Return Trip for Vehicle / नई आगमन यात्रा शुरू करें">
-            <span>&#128260;</span> <span id="i18n_btn_chk_new_visit">Start New Visit</span>
+          <button class="filter-btn new-visit" id="btnChecklistNewVisit" onclick="advanceNextVehicleInLane()" title="Scan Next Vehicle in Queue / अगले वाहन की जाँच करें">
+            <span>&#10145;</span> <span id="i18n_btn_chk_new_visit">Next Vehicle in Lane</span>
           </button>
         </div>
 
@@ -434,8 +434,11 @@
         <!-- Injected via JS -->
       </div>
       <div class="slip-barcode">||| | ||||| |||| ||||| ||| |||||||</div>
-      <div class="slip-actions">
-        <button class="btn btn-emerald" onclick="closeModal()">Acknowledge & Close Slip</button>
+      <div class="slip-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal()">Close Pass</button>
+        <button class="btn btn-emerald" onclick="closeModal(); advanceNextVehicleInLane();" style="display: flex; align-items: center; gap: 6px;">
+          <span>&#10145;</span> <span>Scan Next Vehicle in Lane</span>
+        </button>
       </div>
     </div>
   </div>
