@@ -88,12 +88,10 @@
               <h2 id="i18n_stage_title">Primary Gate Video Feed</h2>
             </div>
             <div class="camera-lens-switcher">
-              <button class="lens-btn active" id="btnLensFront" onclick="switchCameraLens('front')">
-                <span>&#128248;</span> <span id="i18n_lens_front">Front ANPR (Lane 1)</span>
-              </button>
-              <button class="lens-btn" id="btnLensCab" onclick="switchCameraLens('cab')">
-                <span>&#128119;</span> <span id="i18n_lens_cab">Driver Cabin & PPE</span>
-              </button>
+              <span class="lens-badge-single" style="display: flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">
+                <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block;"></span>
+                <span id="i18n_lens_front">Front ANPR (Lane 1)</span>
+              </span>
             </div>
           </div>
 
@@ -107,25 +105,6 @@
               </div>
               <div class="camera-crosshairs"></div>
               <div class="feed-badge-overlay" id="i18n_front_feed_badge">4K ULTRA HD • 30 FPS • IR ILLUMINATOR ACTIVE</div>
-            </div>
-
-            <div class="view-scene" id="sceneCab" style="display: none;">
-              <div class="ppe-detection-pill top-left" id="i18n_ppe_helmet">
-                <span class="chk-icon">&#10004;</span> Hard Hat Detected (Safety Compliant)
-              </div>
-              <div class="ppe-detection-pill mid-left" id="i18n_ppe_vest">
-                <span class="chk-icon">&#10004;</span> High-Vis Reflective Vest Verified
-              </div>
-              <div class="ppe-detection-pill bottom-right hazchem" id="i18n_ppe_hazchem">
-                <span class="chk-icon">&#9888;</span> HAZCHEM Class 3: Flammable Liquid
-              </div>
-              <div class="ppe-operator-control" id="ppeOperatorControl">
-                <button class="ppe-violation-toggle" id="btnTogglePpe" onclick="togglePpeViolation()">
-                  <span id="ppeToggleIcon">&#9888;</span>
-                  <span id="i18n_btn_toggle_ppe">Flag Driver Missing Helmet / Vest</span>
-                </button>
-              </div>
-              <div class="feed-badge-overlay" id="i18n_cab_feed_badge">CABIN INSPECTION • DRIVER PPE VERIFIED</div>
             </div>
           </div>
 

@@ -729,20 +729,10 @@ function setupEventListeners() {
 /**
  * Switch Camera Lens on the Primary Viewport
  */
-function switchCameraLens(lens) {
-  state.activeLens = lens;
-
-  document.querySelectorAll('.lens-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('sceneFront').style.display = 'none';
-  document.getElementById('sceneCab').style.display = 'none';
-
-  if (lens === 'front') {
-    document.getElementById('btnLensFront').classList.add('active');
-    document.getElementById('sceneFront').style.display = 'flex';
-  } else if (lens === 'cab') {
-    document.getElementById('btnLensCab').classList.add('active');
-    document.getElementById('sceneCab').style.display = 'flex';
-  }
+function switchCameraLens(lens = 'front') {
+  state.activeLens = 'front';
+  const sceneFront = document.getElementById('sceneFront');
+  if (sceneFront) sceneFront.style.display = 'flex';
 }
 
 /**
@@ -1573,7 +1563,7 @@ function verifyAllPhysicalChecks() {
   // driver/kiosk interactions and are excluded from bulk vehicle walkaround.
   const physicalRowIds = [
     '6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '6.10', 
-    '6.11', '6.12', '6.13', '6.14', '6.15', '6.16', '6.17', '6.18', '6.19', '6.20', '6.23'
+    '6.11', '6.12', '6.13', '6.14', '6.15', '6.16', '6.17', '6.18', '6.19', '6.20', '6.23', '6.24'
   ];
   const guardName = state.currentGuard.name || 'Guard Ramesh';
   const guardBadge = state.currentGuard.badge || 'G-104';

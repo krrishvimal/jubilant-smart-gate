@@ -544,7 +544,7 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
       titleHindi: "बुनियादी पीपीई (हेलमेट, चश्मा, जूते, दस्ताने, मास्क) एवं TREM Card मौजूद ?",
       titleEnglish: "Is basic PPE (Helmet, Goggles, Safety Shoes, Gloves) worn by driver?",
       category: "DRIVER_FITNESS",
-      type: "AI_CAMERA_VISION",
+      type: visionResult.hasPpeEvidence ? "AI_CAMERA_VISION" : "GUARD_CHECK",
       status: visionResult.hasPpeEvidence
         ? (visionResult.ppe.overallPpePassed ? "PASS" : "FAIL")
         : "PENDING_GUARD",
