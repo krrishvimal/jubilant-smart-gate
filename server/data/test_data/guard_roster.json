@@ -1,0 +1,314 @@
+[
+  {
+    "id": "USR-G01",
+    "name": "Ramesh Gangwar",
+    "badge": "G-101",
+    "pin": "1234",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G02",
+    "name": "Surender Kumar",
+    "badge": "G-102",
+    "pin": "5678",
+    "role": "GUARD",
+    "shift": "Shift B (14:00 - 22:00)"
+  },
+  {
+    "id": "USR-H02",
+    "name": "Amit Roy (HSE Safety Manager)",
+    "badge": "HSE-01",
+    "pin": "4321",
+    "role": "HSE_OFFICER",
+    "shift": "General Shift"
+  },
+  {
+    "id": "USR-A03",
+    "name": "Plant Logistics Administrator",
+    "badge": "ADM-01",
+    "pin": "9999",
+    "role": "PLANT_ADMIN",
+    "shift": "All Shifts"
+  },
+  {
+    "id": "USR-G1991",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G8526",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6485",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G4187",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G1682",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G0615",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G2754",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G2116",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5972",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G7739",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6926",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5782",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G7780",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6091",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G9913",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G2674",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5681",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G8699",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G3085",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6695",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5380",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5729",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G9501",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6335",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G0105",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5247",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5601",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G1090",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G7987",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6536",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G6510",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G4723",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G5581",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G1587",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G7610",
+    "name": "Virender Singh",
+    "badge": "G-105",
+    "pin": "6102",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  }
+]

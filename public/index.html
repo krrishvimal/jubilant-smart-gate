@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jubilant Ingrevia - Smart Gate & Vehicle Safety Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <!-- Fluent Top Navigation Bar -->
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <div class="brand-container">
+        <div class="brand-symbol">J</div>
+        <div class="brand-text">
+          <div class="brand-title">JUBILANT <span>INGREVIA</span></div>
+          <div class="brand-caption" id="i18n_plant_caption">Bhartiagram, Gajraula Plant &bull; Gate #01 Logistics Terminal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Language Selector (English / हिन्दी) -->
+      <div class="language-toggle-pill">
+        <span class="lang-globe">&#127760;</span>
+        <button class="lang-choice active" id="btnLangEn" onclick="setLanguage('en')">English</button>
+        <span class="lang-sep">|</span>
+        <button class="lang-choice" id="btnLangHi" onclick="setLanguage('hi')">हिन्दी</button>
+      </div>
+
+      <div class="system-pill online">
+        <span class="pill-dot"></span>
+        <span id="i18n_system_status">SYSTEM ONLINE</span>
+      </div>
+
+      <div class="digital-clock" id="liveClock">00:00:00</div>
+
+      <!-- Changeable Guard Profile (Clickable to Change Name/Shift) -->
+      <div class="operator-profile clickable" onclick="openGuardModal()" title="Click to Change Active Guard / ड्यूटी गार्ड बदलने के लिए क्लिक करें">
+        <div class="operator-avatar" id="dispGuardInitials">RG</div>
+        <div class="operator-info">
+          <span class="operator-name" id="dispGuardName">Ramesh Gangwar</span>
+          <span class="operator-role" id="dispGuardRole">Gate Security &bull; Shift A</span>
+        </div>
+        <span class="profile-edit-icon">&#9998;</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mission-Critical Shadow Pilot Safety Banner -->
+  <div class="shadow-pilot-safety-strip">
+    <span class="pilot-pill">🟡 TRIAL SHADOW PILOT ACTIVE</span>
+    <span class="pilot-notice">
+      BOOM BARRIER OPERATION SIMULATED &bull; 
+      <strong>OFFICIAL PHYSICAL PAPER GATE PASS MANDATORY FOR PLANT ENTRY</strong> &bull; 
+      DO NOT USE SOFTWARE APPROVAL AS SOLE AUTHORITY
+    </span>
+  </div>
+
+  <!-- Modern Navigation Pills (Clean 2-Tab Workstation) -->
+  <nav class="navigation-shelf">
+    <div class="nav-pills-wrapper">
+      <button class="nav-pill active" data-tab="tab-live-gate">
+        <span class="pill-icon">&#128666;</span> <span id="i18n_tab_gate">Gate Clearance & Camera Feed</span>
+      </button>
+      <button class="nav-pill" data-tab="tab-checklist">
+        <span class="pill-icon">&#128221;</span> <span id="i18n_tab_checklist">Safety Checklist (39-Point)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workstation Canvas -->
+  <main class="content-canvas">
+    
+    <!-- TAB 1: Modern Gate Clearance & Primary Camera View -->
+    <section id="tab-live-gate" class="view-panel active">
+      <div class="workstation-split">
+        
+        <!-- LEFT: Primary Camera Stage (Clean & Spacious) -->
+        <div class="stage-card">
+          <div class="stage-header">
+            <div class="stage-title-group">
+              <span class="stage-kicker" id="i18n_stage_kicker">AUTOMATIC NUMBER PLATE RECOGNITION (ANPR)</span>
+              <h2 id="i18n_stage_title">Primary Gate Video Feed</h2>
+            </div>
+            <div class="camera-lens-switcher">
+              <button class="lens-btn active" id="btnLensFront" onclick="switchCameraLens('front')">
+                <span>&#128248;</span> <span id="i18n_lens_front">Front ANPR (Lane 1)</span>
+              </button>
+              <button class="lens-btn" id="btnLensCab" onclick="switchCameraLens('cab')">
+                <span>&#128119;</span> <span id="i18n_lens_cab">Driver Cabin & PPE</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- The Big High-Definition Viewport -->
+          <div class="camera-viewport-frame" id="cameraViewport">
+            <!-- Camera Feed Views -->
+            <div class="view-scene" id="sceneFront">
+              <div class="anpr-tracking-bracket" id="anprBracket">
+                <div class="bracket-tag" id="i18n_anpr_conf">ANPR NUMBER PLATE MATCHED</div>
+                <div class="bracket-plate-text" id="viewportPlateText">GJ16AV7807</div>
+              </div>
+              <div class="camera-crosshairs"></div>
+              <div class="feed-badge-overlay" id="i18n_front_feed_badge">4K ULTRA HD • 30 FPS • IR ILLUMINATOR ACTIVE</div>
+            </div>
+
+            <div class="view-scene" id="sceneCab" style="display: none;">
+              <div class="ppe-detection-pill top-left" id="i18n_ppe_helmet">
+                <span class="chk-icon">&#10004;</span> Hard Hat Detected (Safety Compliant)
+              </div>
+              <div class="ppe-detection-pill mid-left" id="i18n_ppe_vest">
+                <span class="chk-icon">&#10004;</span> High-Vis Reflective Vest Verified
+              </div>
+              <div class="ppe-detection-pill bottom-right hazchem" id="i18n_ppe_hazchem">
+                <span class="chk-icon">&#9888;</span> HAZCHEM Class 3: Flammable Liquid
+              </div>
+              <div class="ppe-operator-control" id="ppeOperatorControl">
+                <button class="ppe-violation-toggle" id="btnTogglePpe" onclick="togglePpeViolation()">
+                  <span id="ppeToggleIcon">&#9888;</span>
+                  <span id="i18n_btn_toggle_ppe">Flag Driver Missing Helmet / Vest</span>
+                </button>
+              </div>
+              <div class="feed-badge-overlay" id="i18n_cab_feed_badge">CABIN INSPECTION • DRIVER PPE VERIFIED</div>
+            </div>
+          </div>
+
+          <!-- Bottom Control Bar (Manual Lookup for Muddy/Damaged Plates) -->
+          <div class="stage-footer-bar">
+            <div class="direct-search-box full-width">
+              <div class="search-input-wrapper">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="manualPlateInput" placeholder="Enter Vehicle Plate (e.g. GJ16AV7807) or Fretron Trip # (e.g. 000092731)..." value="GJ16AV7807">
+              </div>
+              <button class="btn btn-primary" id="btnScanPlate">
+                <span id="i18n_btn_inspect">Inspect Vehicle</span>
+              </button>
+              <button class="btn btn-secondary" id="btnNewArrivalVisit" onclick="startNewArrivalVisit()" title="Start New Return Trip for Vehicle / नई आगमन यात्रा शुरू करें">
+                <span>&#128260;</span> <span id="i18n_btn_new_visit">Start New Arrival Visit</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Gate Clearance & Decision Panel (Honeywell / Microsoft Style) -->
+        <div class="decision-card">
+          
+          <!-- Authentic Indian Commercial License Plate -->
+          <div class="hsrp-plate-container">
+            <div class="hsrp-plate-frame">
+              <div class="hsrp-ind-side">
+                <div class="chakra-icon">&#9678;</div>
+                <span class="ind-text">IND</span>
+              </div>
+              <div class="hsrp-plate-number" id="dispVehicleNo">GJ16AV-7807</div>
+            </div>
+          </div>
+
+          <!-- Big Destination Banner (Where the truck should go inside Jubilant) -->
+          <div class="destination-callout">
+            <div class="destination-kicker" id="i18n_dest_kicker">ASSIGNED DISPATCH BAY</div>
+            <div class="destination-name" id="dispGantry">GANTRY-BAY-04 (SOLVENTS)</div>
+            <div class="destination-material" id="dispMaterial">ETHYL ACETATE (CLASS 3 FLAMMABLE)</div>
+          </div>
+
+          <!-- Trip & Driver Metadata Matrix -->
+          <div class="metadata-matrix">
+            <div class="meta-row">
+              <span class="meta-key" id="i18n_meta_trip">Fretron Trip ID:</span>
+              <span class="meta-val highlight" id="dispFretronNo">000092731</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key" id="i18n_meta_transporter">Transporter:</span>
+              <span class="meta-val" id="dispTransporter">HAR JUG ENTERPRISES</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key" id="i18n_meta_driver">Driver Name:</span>
+              <span class="meta-val" id="dispDriver">ANKUR</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key" id="i18n_meta_mobile">Driver Mobile:</span>
+              <span class="meta-val" id="dispDriverMobile">7248****54 (Protected)</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key" id="i18n_meta_dl">Driving License:</span>
+              <span class="meta-val" id="dispLicense">1600 Sambhal</span>
+            </div>
+          </div>
+
+          <!-- Boom Barrier Status Banner -->
+          <div class="barrier-interlock-banner locked" id="barrierInterlockBanner">
+            <div class="banner-status-icon" id="barrierStatusIcon">&#128274;</div>
+            <div class="banner-status-text">
+              <div class="banner-heading" id="barrierStateText">BARRIER LOCKED • HOLD</div>
+              <div class="banner-subtext" id="barrierReasonText">
+                Automated checks cleared. Physical frisking for contraband required by guard.
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Action Button (One-Touch Touchscreen Friendly) -->
+          <div class="decision-actions">
+            <button class="btn btn-authorize" id="btnGuardApprove">
+              <span class="btn-icon">&#10004;</span>
+              <span class="btn-text">
+                <strong id="i18n_btn_auth_title">AUTHORIZE ENTRY & RAISE BARRIER</strong>
+                <small id="i18n_btn_auth_sub">Physical frisking completed & verified</small>
+              </span>
+            </button>
+            <button class="btn btn-reject-gate" id="btnOpenRejectModal" onclick="openRejectModal()">
+              <span class="btn-icon">&#128721;</span>
+              <span class="btn-text">
+                <strong id="i18n_btn_reject_title">REJECT VEHICLE / FLAG VIOLATION</strong>
+                <small id="i18n_btn_reject_sub">Report safety violation or failed frisking</small>
+              </span>
+            </button>
+            <button class="btn btn-emergency" id="btnLockGate" title="[SHADOW PILOT - SIMULATION ONLY] Use physical wall switch for actual emergencies">
+              <span>&#128680;</span> <span id="i18n_btn_emergency">[SIMULATED] Emergency Gate Lockdown</span>
+            </button>
+            <div style="font-size: 0.72rem; color: #fbbf24; margin-top: 4px; line-height: 1.2;">
+              &#9888; <em>Shadow Pilot: Hardware decoupled. Use physical emergency buttons for actual plant hazards.</em>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: Bilingual 39-Point Checklist Table (Microsoft Dynamics Style) -->
+    <section id="tab-checklist" class="view-panel">
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-heading-group">
+            <div class="table-kicker">JUBILANT INGREVIA LIMITED &bull; BHARTIAGRAM, GAJRAULA</div>
+            <h2 id="i18n_chk_title">Vehicle Entry Safety Inspection (39-Point Checklist)</h2>
+            <p id="i18n_chk_sub">Gate #01 Statutory & HSE Compliance Checklist (वाहन प्रवेश सुरक्षा जाँच सूची)</p>
+          </div>
+          <div class="table-stats-group">
+            <div class="stat-pill score" id="complianceScoreBadge">
+              Compliance: 100%
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist Status Filter -->
+        <div class="checklist-filter-bar">
+          <button class="filter-btn active" id="btnFilterAll" onclick="setChecklistFilter('ALL')">
+            <span id="i18n_flt_all">All Items (39)</span>
+          </button>
+          <button class="filter-btn pending" id="btnFilterPending" onclick="setChecklistFilter('PENDING')">
+            <span id="i18n_flt_pending">Pending Guard Checks</span>
+          </button>
+          <button class="filter-btn fail" id="btnFilterFail" onclick="setChecklistFilter('FAIL')">
+            <span id="i18n_flt_fail">Violations</span>
+          </button>
+          <button class="filter-btn pass" id="btnFilterPass" onclick="setChecklistFilter('PASS')">
+            <span id="i18n_flt_pass">Compliant</span>
+          </button>
+          <button class="filter-btn walkaround" id="btnVerifyWalkaround" onclick="verifyAllPhysicalChecks()" title="Guard physically verified physical checks OK">
+            <span>&#10004;&#10004;</span> <span id="i18n_btn_walkaround">Record Walkaround Complete (Pass Physical Checks)</span>
+          </button>
+          <button class="filter-btn new-visit" id="btnChecklistNewVisit" onclick="startNewArrivalVisit()" title="Start New Return Trip for Vehicle / नई आगमन यात्रा शुरू करें">
+            <span>&#128260;</span> <span id="i18n_btn_chk_new_visit">Start New Visit</span>
+          </button>
+        </div>
+
+        <div class="table-responsive-wrapper">
+          <table class="enterprise-data-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;" id="i18n_th_item">Item</th>
+                <th id="i18n_th_desc">Checklist Inspection Item</th>
+                <th style="width: 180px;" id="i18n_th_engine">Verified By</th>
+                <th style="width: 140px;" id="i18n_th_status">Status</th>
+                <th id="i18n_th_evidence">Remarks & Verification Details</th>
+              </tr>
+            </thead>
+            <tbody id="checklistTableBody">
+              <!-- Dynamically populated via app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Guard Shift / Profile Change Dialog Modal -->
+  <div class="modal-backdrop" id="guardShiftModal" style="display: none;">
+    <div class="guard-shift-dialog">
+      <div class="shift-dialog-header">
+        <div class="shift-icon">&#128110;</div>
+        <h3>Change On-Duty Security Guard</h3>
+        <p>Enter the security guard currently on duty for this shift.</p>
+      </div>
+      <div class="shift-form">
+        <div class="form-group">
+          <label>Guard Name (सुरक्षा कर्मी का नाम):</label>
+          <input type="text" id="inputGuardName" placeholder="Enter Guard Name (e.g. Ramesh Gangwar)" value="Ramesh Gangwar">
+        </div>
+        <div class="form-group">
+          <label>Guard ID / Badge Number:</label>
+          <input type="text" id="inputGuardBadge" placeholder="e.g. G-104" value="G-104">
+        </div>
+        <div class="form-group">
+          <label>Current Shift (ड्यूटी शिफ्ट):</label>
+          <select id="selectGuardShift">
+            <option value="Shift A (06:00 - 14:00)">Shift A (06:00 - 14:00)</option>
+            <option value="Shift B (14:00 - 22:00)">Shift B (14:00 - 22:00)</option>
+            <option value="Shift C (22:00 - 06:00)">Shift C (22:00 - 06:00)</option>
+          </select>
+        </div>
+      </div>
+      <div class="shift-dialog-actions" style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-ghost" onclick="guardLogout()" style="color: #f43f5e; border-color: rgba(244,63,94,0.3);">&#128274; Lock / Sign Out</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-ghost" onclick="closeGuardModal()">Cancel</button>
+          <button class="btn btn-emerald" onclick="saveGuardProfile()">Save & Set Active Guard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fast 1-Touch Vehicle Rejection / Safety Violation Dialog -->
+  <div class="modal-backdrop" id="rejectViolationModal" style="display: none;">
+    <div class="guard-shift-dialog reject-dialog">
+      <div class="shift-dialog-header reject-header">
+        <div class="shift-icon reject-icon">&#128721;</div>
+        <h3 id="i18n_rej_modal_title">Flag Safety Violation & Lock Barrier</h3>
+        <p id="i18n_rej_modal_sub">Select reason for safety rejection. This immediately prevents boom barrier from opening and creates an HSE audit record.</p>
+      </div>
+      <div class="reject-quick-options">
+        <button class="reject-option-card" onclick="submitQuickViolation('PPE_NO_HELMET')">
+          <div class="opt-icon">&#129654;</div>
+          <div class="opt-text">
+            <strong id="i18n_opt_ppe_title">Driver / Cleaner Missing Safety Helmet or Vest</strong>
+            <small id="i18n_opt_ppe_sub">Checklist Row 6.24 • Mandatory Plant PPE Violation</small>
+          </div>
+        </button>
+        <button class="reject-option-card" onclick="submitQuickViolation('FRISKING_CONTRABAND')">
+          <div class="opt-icon">&#128293;</div>
+          <div class="opt-text">
+            <strong id="i18n_opt_frisk_title">Flammable Contraband Found (Matches / Lighter / Bidi)</strong>
+            <small id="i18n_opt_frisk_sub">Checklist Row 4 • Physical Frisking Failed</small>
+          </div>
+        </button>
+        <button class="reject-option-card" onclick="submitQuickViolation('ALCOHOL_DETECTED')">
+          <div class="opt-icon">&#127866;</div>
+          <div class="opt-text">
+            <strong id="i18n_opt_alc_title">Driver Under Influence of Alcohol / Breathalyzer Positive</strong>
+            <small id="i18n_opt_alc_sub">Checklist Row 2 • Zero Tolerance Intoxication</small>
+          </div>
+        </button>
+        <button class="reject-option-card" onclick="submitQuickViolation('VEHICLE_DEFECT')">
+          <div class="opt-icon">&#128683;</div>
+          <div class="opt-text">
+            <strong id="i18n_opt_veh_title">Physical Tanker Defect (Missing Spark Arrestor / Seal / Leak)</strong>
+            <small id="i18n_opt_veh_sub">Checklist Section 6 • Tanker Safety Non-Compliance</small>
+          </div>
+        </button>
+      </div>
+      <div class="shift-dialog-actions">
+        <button class="btn btn-ghost" onclick="closeRejectModal()" id="i18n_btn_cancel_rej">Cancel (Return to Gate)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secure Guard PIN Login Overlay (Runs on App Startup) -->
+  <div class="modal-backdrop login-backdrop" id="loginScreenModal" style="display: none;">
+    <div class="login-dialog">
+      <div class="login-brand-header">
+        <div class="login-brand-logo">J</div>
+        <div class="login-brand-meta">
+          <h2>JUBILANT <span>INGREVIA</span></h2>
+          <p id="i18n_login_sub">Gate Security Logistics Terminal • Gate #01 (Gajraula)</p>
+        </div>
+      </div>
+      <div class="login-card-body">
+        <h3 id="i18n_login_heading">Security Operator Authentication</h3>
+        <div class="rfid-tap-banner">
+          <span class="rfid-icon">&#128179;</span>
+          <div>
+            <strong>RFID Security Smart Card / PIN</strong>
+            <p>Tap Jubilant Security Badge or enter on-duty PIN</p>
+          </div>
+        </div>
+        
+        <div class="login-field-group">
+          <label id="i18n_lbl_pin">4-Digit Security PIN or Card Tap:</label>
+          <input type="password" id="loginGuardPin" maxlength="10" placeholder="••••" value="1234" onkeydown="if(event.key==='Enter') performGuardLogin()">
+        </div>
+        
+        <div class="login-field-group">
+          <label id="i18n_lbl_shift">Duty Shift:</label>
+          <select id="loginGuardShift">
+            <option value="Shift A (06:00 - 14:00)">Shift A (06:00 - 14:00)</option>
+            <option value="Shift B (14:00 - 22:00)">Shift B (14:00 - 22:00)</option>
+            <option value="Shift C (22:00 - 06:00)">Shift C (22:00 - 06:00)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-login-submit" onclick="performGuardLogin()">
+          <span class="btn-icon">&#128274;</span>
+          <span id="i18n_btn_login_submit">Unlock Terminal & Start Shift</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printed Gate Slip Modal -->
+  <div class="modal-backdrop" id="slipModal" style="display: none;">
+    <div class="slip-dialog">
+      <div class="slip-trial-watermark">*** TRIAL SHADOW PILOT — NOT AN OFFICIAL ENTRY PASS ***</div>
+      <div class="slip-brand">JUBILANT INGREVIA LIMITED</div>
+      <div class="slip-subtitle">COMMERCIAL MATERIAL GATE ENTRY PASS (TRIAL EVALUATION)</div>
+      <div class="slip-plant-info">Bhartiagram, Gajraula Plant (U.P.) &bull; Gate #01</div>
+      <div class="slip-warning-box">MANDATORY: Official paper security pass with physical guard signature required for chemical tanker plant entry.</div>
+      <div class="slip-divider"></div>
+      <div class="slip-keyvalues" id="slipModalContent">
+        <!-- Injected via JS -->
+      </div>
+      <div class="slip-barcode">||| | ||||| |||| ||||| ||| |||||||</div>
+      <div class="slip-actions">
+        <button class="btn btn-emerald" onclick="closeModal()">Acknowledge & Close Slip</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

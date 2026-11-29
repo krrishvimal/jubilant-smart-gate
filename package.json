@@ -1,0 +1,26 @@
+{
+  "name": "jubilant-smart-gate-system",
+  "version": "1.0.0",
+  "description": "Enterprise Smart Gate & Automated Tanker Safety Inspection System for Jubilant Ingrevia",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "test": "node --test tests/*.test.js",
+    "start:desktop": "electron desktop/main.js",
+    "kiosk": "desktop\\start_kiosk.bat"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "anpr",
+    "jubilant",
+    "safety-inspection",
+    "industry-4.0",
+    "vahan-api",
+    "smart-gate"
+  ],
+  "author": "Antigravity Engineering",
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "USR-G01",
+    "name": "Ramesh Gangwar",
+    "badge": "G-101",
+    "pin": "1234",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  },
+  {
+    "id": "USR-G02",
+    "name": "Surender Kumar",
+    "badge": "G-102",
+    "pin": "5678",
+    "role": "GUARD",
+    "shift": "Shift B (14:00 - 22:00)"
+  },
+  {
+    "id": "USR-H02",
+    "name": "Amit Roy (HSE Safety Manager)",
+    "badge": "HSE-01",
+    "pin": "4321",
+    "role": "HSE_OFFICER",
+    "shift": "General Shift"
+  },
+  {
+    "id": "USR-A03",
+    "name": "Plant Logistics Administrator",
+    "badge": "ADM-01",
+    "pin": "9999",
+    "role": "PLANT_ADMIN",
+    "shift": "All Shifts"
+  },
+  {
+    "id": "USR-G2362",
+    "name": "krrish",
+    "badge": "G344",
+    "pin": "9898",
+    "role": "GUARD",
+    "shift": "Shift A (06:00 - 14:00)"
+  }
+]

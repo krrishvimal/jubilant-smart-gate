@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jubilant Ingrevia — Central Plant Security Command Center</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+  <!-- =====================================================================
+       1. Top Enterprise Navigation Header
+       ===================================================================== -->
+  <header class="admin-header">
+    <div class="header-left">
+      <div class="brand-crest">J</div>
+      <div class="brand-titles">
+        <div class="brand-name">JUBILANT <span>INGREVIA</span></div>
+        <div class="brand-sub">Central Security Operations & Identity Command Center &bull; Gajraula Plant</div>
+      </div>
+      <div class="security-level-pill">
+        <span class="pulse-indicator"></span> LEVEL 4 ENTERPRISE SECURITY
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="admin-clock" id="adminClock">--:--:-- UTC</div>
+      <div class="admin-profile-pill" id="adminProfileBox" style="display: none;">
+        <span class="admin-avatar">&#128100;</span>
+        <div class="admin-meta">
+          <strong id="adminUserName">Chief Security Officer</strong>
+          <small id="adminUserRole">Plant Logistics Administrator</small>
+        </div>
+        <button class="btn-admin-logout" onclick="adminLogout()" title="Logout">&#128682;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. Admin Authentication Gate (Master Passcode / Credentials)
+       ===================================================================== -->
+  <div class="admin-login-overlay" id="adminLoginOverlay">
+    <div class="admin-login-card">
+      <div class="login-card-crest">J</div>
+      <h2>Chief Security Officer Portal</h2>
+      <p class="login-instruction">Restricted Area. Authorized Security In-charge & Plant Administrators only.</p>
+
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="input-group">
+          <label>Master Security Passcode / PIN:</label>
+          <input type="password" id="adminPassInput" placeholder="Enter Master PIN (9999)" maxlength="16" autofocus required autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn-login-admin" id="btnAdminLogin">
+          <span>&#128274;</span> Authenticate & Unlock Command Center
+        </button>
+      </form>
+      <div id="loginErrorMsg" class="auth-error-msg" style="display: none;"></div>
+      <div class="login-sub-notice">Bhartiagram, Gajraula Plant (U.P.) &bull; Gate Security Server v2.4</div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       3. Main Admin Dashboard (Visible when authenticated)
+       ===================================================================== -->
+  <main class="admin-container" id="adminMainContent" style="display: none;">
+
+    <!-- KPI Metric Cards Strip -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-icon-box blue">&#128110;</div>
+        <div class="kpi-data">
+          <span class="kpi-label">Registered Gate Guards</span>
+          <strong class="kpi-value" id="kpiGuardCount">0</strong>
+          <span class="kpi-sub">Gate #01 Duty Roster</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box emerald">&#128666;</div>
+        <div class="kpi-data">
+          <span class="kpi-label">Gate Clearances Today</span>
+          <strong class="kpi-value" id="kpiPassCount">0</strong>
+          <span class="kpi-sub">Commercial Tankers Authorized</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box rose">&#9888;</div>
+        <div class="kpi-data">
+          <span class="kpi-label">Interlocks Enforced</span>
+          <strong class="kpi-value" id="kpiViolationCount">0</strong>
+          <span class="kpi-sub">Safety Defect Holds</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box sky">&#128279;</div>
+        <div class="kpi-data">
+          <span class="kpi-label">Cryptographic Audit Chain</span>
+          <strong class="kpi-value green" id="kpiAuditStatus">100% VALID</strong>
+          <span class="kpi-sub" id="kpiAuditBlocks">0 Blocks Verified</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="admin-tabs">
+      <button class="tab-btn active" id="tabGuardsBtn" onclick="switchAdminTab('guards')">
+        <span>&#128101;</span> Guard & Shift Management
+      </button>
+      <button class="tab-btn" id="tabLiveBtn" onclick="switchAdminTab('live')">
+        <span>&#128247;</span> Live Gate #01 Clearance Monitor
+      </button>
+      <button class="tab-btn" id="tabAuditBtn" onclick="switchAdminTab('audit')">
+        <span>&#128279;</span> Tamper-Proof Audit Ledger
+      </button>
+      <button class="tab-btn" id="tabSystemBtn" onclick="switchAdminTab('system')">
+        <span>&#9881;</span> Gate Hardware & System Health
+      </button>
+    </nav>
+
+    <!-- Tab 1: Guard & Identity Management -->
+    <section class="tab-pane active" id="paneGuards">
+      <div class="split-layout">
+        
+        <!-- Guard Table List -->
+        <div class="panel-card flex-2">
+          <div class="panel-header">
+            <div>
+              <h3>Active Gate #01 Security Guards</h3>
+              <p>Roster of guards authorized to operate the Gate #01 workstation and clear commercial tankers.</p>
+            </div>
+            <button class="btn-refresh" onclick="loadGuardRoster()" title="Refresh Roster">&#8635; Refresh</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table" id="guardsTable">
+              <thead>
+                <tr>
+                  <th>Guard Full Name</th>
+                  <th>Badge ID</th>
+                  <th>Assigned Shift</th>
+                  <th>Security PIN / RFID</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="guardsTableBody">
+                <tr><td colspan="7" class="loading-td">Loading guard roster...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Add New Guard Form -->
+        <div class="panel-card flex-1">
+          <div class="panel-header">
+            <div>
+              <h3>Register New Guard</h3>
+              <p>Issue credentials for Gate #01 duty.</p>
+            </div>
+          </div>
+
+          <form id="registerGuardForm" onsubmit="handleRegisterGuard(event)" class="admin-form">
+            <div class="form-field">
+              <label>Guard Full Name:</label>
+              <input type="text" id="guardName" placeholder="e.g. Virender Singh" required autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label>Badge Number / Employee ID:</label>
+              <input type="text" id="guardBadge" placeholder="e.g. G-105" required autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label>Unique 4-Digit PIN or RFID Chip ID:</label>
+              <input type="password" id="guardPin" placeholder="e.g. 6102" maxlength="10" required autocomplete="off">
+              <small class="field-hint">Used by the guard to unlock Gate #01 terminal.</small>
+            </div>
+
+            <div class="form-field">
+              <label>Assigned Shift Roster:</label>
+              <select id="guardShift">
+                <option value="Shift A (06:00 - 14:00)">Shift A (06:00 - 14:00) &bull; Morning</option>
+                <option value="Shift B (14:00 - 22:00)">Shift B (14:00 - 22:00) &bull; Evening</option>
+                <option value="Shift C (22:00 - 06:00)">Shift C (22:00 - 06:00) &bull; Night</option>
+                <option value="General Shift (09:00 - 18:00)">General Shift (09:00 - 18:00)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Role Clearance Level:</label>
+              <select id="guardRole">
+                <option value="GUARD">Security Guard (Gate Inspection & Clearance)</option>
+                <option value="HSE_OFFICER">HSE Safety Officer (Safety Audit & Override)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary-admin" id="btnSubmitGuard">
+              <span>&#10010;</span> Authorize & Register Guard
+            </button>
+
+            <div id="registerStatusMsg" class="form-status-msg" style="display: none;"></div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Tab 2: Live Gate #01 Clearance Monitor -->
+    <section class="tab-pane" id="paneLive">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Live Gate #01 Tanker Clearances & Security Passes</h3>
+            <p>Real-time log of commercial tankers inspected and cleared through Gate #01.</p>
+          </div>
+          <button class="btn-refresh" onclick="loadGatePasses()">&#8635; Refresh Stream</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Gate Pass No.</th>
+                <th>Vehicle Plate</th>
+                <th>Transporter & Cargo</th>
+                <th>Inspecting Guard</th>
+                <th>Shift</th>
+                <th>Cleared At</th>
+                <th>Single-Use Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="passesTableBody">
+              <tr><td colspan="8" class="loading-td">Loading gate passes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Cryptographic Audit Ledger -->
+    <section class="tab-pane" id="paneAudit">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Immutable Cryptographic Security Audit Ledger</h3>
+            <p>Every gate event, checklist verification, and boom barrier trigger is cryptographically hashed with SHA-256.</p>
+          </div>
+          <button class="btn-primary-admin" onclick="runCryptographicAudit()">
+            <span>&#128270;</span> Run Live Ledger Cryptographic Verification
+          </button>
+        </div>
+
+        <div class="audit-status-banner" id="auditBanner">
+          <div class="audit-badge" id="auditBadge">&#10004; INTEGRITY VERIFIED</div>
+          <div class="audit-details" id="auditDetails">All blockchain blocks verified from Genesis block #0. Zero tampering detected.</div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table font-mono">
+            <thead>
+              <tr>
+                <th>Seq #</th>
+                <th>Timestamp (UTC)</th>
+                <th>Action Event</th>
+                <th>Vehicle / Inspection</th>
+                <th>Operator</th>
+                <th>Current Block Hash</th>
+                <th>Previous Block Hash</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="7" class="loading-td">Loading audit ledger...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Gate Hardware & System Health -->
+    <section class="tab-pane" id="paneSystem">
+      <div class="split-layout">
+        
+        <div class="panel-card flex-1">
+          <div class="panel-header">
+            <div>
+              <h3>Gate #01 Hardware Workstation Health</h3>
+              <p>Hardware controllers and dry-contact barrier loopbacks.</p>
+            </div>
+          </div>
+
+          <div class="hw-status-list">
+            <div class="hw-item">
+              <div class="hw-icon green">&#9989;</div>
+              <div class="hw-meta">
+                <strong>Boom Barrier Dry-Contact Relay (LCUS-1 USB Relay)</strong>
+                <p>COM3 Serial Port &bull; 9600 Baud &bull; Pulse: 1500ms Active</p>
+              </div>
+              <span class="hw-pill green">ONLINE</span>
+            </div>
+
+            <div class="hw-item">
+              <div class="hw-icon green">&#9989;</div>
+              <div class="hw-meta">
+                <strong>80mm Thermal Receipt Slip Printer</strong>
+                <p>Network ESC/POS Socket / Local Windows Spooler</p>
+              </div>
+              <span class="hw-pill green">READY</span>
+            </div>
+
+            <div class="hw-item">
+              <div class="hw-icon green">&#9989;</div>
+              <div class="hw-meta">
+                <strong>Lane #01 High-Speed ANPR Camera</strong>
+                <p>Hikvision 4K Optical IR Stream &bull; Low Latency RTSP</p>
+              </div>
+              <span class="hw-pill green">CONNECTED</span>
+            </div>
+
+            <div class="hw-item">
+              <div class="hw-icon green">&#9989;</div>
+              <div class="hw-meta">
+                <strong>Crash-Safe Storage Engine</strong>
+                <p>Atomic Write-and-Rename &bull; Persistent JSON Local Data</p>
+              </div>
+              <span class="hw-pill green">SYNCED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card flex-1">
+          <div class="panel-header">
+            <div>
+              <h3>Plant Emergency Safety Overrides</h3>
+              <p>Centralized lockdown trigger directly from the Security Command Center.</p>
+            </div>
+          </div>
+
+          <div class="emergency-box">
+            <div class="emergency-icon">&#9888;</div>
+            <h4>Emergency Plant Gate Lockdown <span style="background: #f59e0b; color: #000; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; vertical-align: middle; margin-left: 6px;">[SIMULATED - SHADOW PILOT]</span></h4>
+            <p>Simulates centralized gate lockdown trigger from the Security Command Center. <strong>Hardware is decoupled:</strong> Gate #01 boom barrier relays and sirens are not physically wired during this trial pilot.</p>
+            <button class="btn-lockdown" onclick="triggerCentralLockdown()">
+              <span>&#128721;</span> ACTIVATE SIMULATED GATE LOCKDOWN
+            </button>
+            <p style="color: #fbbf24; font-size: 0.78rem; margin-top: 8px;">&#9888; <em>For actual plant emergencies, personnel must utilize Jubilant's existing physical emergency controls and manual sirens.</em></p>
+            <div id="lockdownStatus" class="lockdown-msg" style="display: none;"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

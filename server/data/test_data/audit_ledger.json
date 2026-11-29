@@ -1,0 +1,35 @@
+[
+  {
+    "sequenceNo": 37,
+    "timestamp": "2026-11-29T19:19:33.067Z",
+    "action": "VEHICLE_CHECKLIST_EVALUATED",
+    "vehicleNo": "GJ16AV7807",
+    "performedBy": "AUTOMATED_SMART_GATE_AI",
+    "role": "SYSTEM",
+    "gateStatus": "APPROVED",
+    "details": {
+      "inspectionId": "INSP-1795979973042-974",
+      "passed": 39,
+      "failed": 0,
+      "criticalFailures": 0
+    },
+    "previousHash": "e6ef2529d206a7f5478b1d3fdd5510937d130fa6a26bbb65f4e4e0fc8e963c46",
+    "recordHash": "b9a9183f05266cbb5ab45db6eb35981d82330224494fe38515b2149866b61638"
+  },
+  {
+    "sequenceNo": 38,
+    "timestamp": "2026-11-29T19:19:33.153Z",
+    "action": "GUARD_APPROVED_GATE_ENTRY",
+    "vehicleNo": "GJ16AV7807",
+    "performedBy": "guard_ramesh",
+    "role": "GUARD",
+    "gateStatus": "ENTRY_AUTHORIZED",
+    "details": {
+      "inspectionId": "INSP-1795979973042-974",
+      "guardRemarks": "Witnessed shadow test clearance",
+      "arrivalKey": "SHADOW_GJ16AV7807_000092731"
+    },
+    "previousHash": "b9a9183f05266cbb5ab45db6eb35981d82330224494fe38515b2149866b61638",
+    "recordHash": "29da797cb0ccdc591206b6eb76508ff5939386c9de4bc2c6bd503fc61e286533"
+  }
+]
