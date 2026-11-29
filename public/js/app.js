@@ -1392,6 +1392,7 @@ const VEHICLE_LANE_QUEUE = [
 function advanceNextVehicleInLane() {
   const isHi = (state.currentLanguage === 'hi');
   const prevVehicle = state.currentVehicle;
+  const wasAuthorized = state.activeInspection && (state.activeInspection.gateDecision === 'ENTRY_AUTHORIZED' || state.activeInspection.isAlreadyAuthorized);
 
   // Find next vehicle in the queue
   let currentIdx = VEHICLE_LANE_QUEUE.indexOf(state.currentVehicle);
@@ -1402,11 +1403,15 @@ function advanceNextVehicleInLane() {
   // Load the next vehicle into lane 1 ANPR feed
   loadVehiclePreset(nextPlate);
 
+  const statusText = wasAuthorized
+    ? (isHi ? `लेन 1 साफ़ (${prevVehicle} गेट पार कर चुका है)` : `Lane 1 Cleared (${prevVehicle} entered plant)`)
+    : (isHi ? `लेन 1 रीसेट (${prevVehicle} को प्रवेश नहीं मिला)` : `Lane 1 Reset (${prevVehicle} was not cleared)`);
+
   showToast(
     isHi 
-      ? `लेन 1 साफ़ • ANPR कैमरे ने अगला वाहन पहचाना: ${nextPlate}` 
-      : `Lane 1 Cleared (${prevVehicle} passed gate) • ANPR Camera Detected: ${nextPlate}`,
-    'info',
+      ? `${statusText} • ANPR कैमरे ने अगला वाहन पहचाना: ${nextPlate}` 
+      : `${statusText} • ANPR Camera Detected: ${nextPlate}`,
+    wasAuthorized ? 'info' : 'warning',
     5000
   );
 }
