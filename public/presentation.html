@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aanchal Computers - Jubilant Smart Gate Proposal Presentation</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+    body { background-color: #070d19; color: #f1f5f9; overflow-x: hidden; margin: 0; padding: 0; }
+    
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100vw;
+      padding: 40px 60px 90px 60px;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .slide.active { display: flex; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 24px;
+      transition: all 0.2s;
+    }
+    .slide-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .badge-primary {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #10b981;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .step-arrow {
+      color: #38bdf8;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Print styles for saving as PDF */
+    @media print {
+      body { background: #070d19 !important; -webkit-print-color-adjust: exact; }
+      .nav-bar { display: none !important; }
+      .slide { display: flex !important; min-height: 100vh; page-break-after: always; padding: 40px !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#070d19] text-slate-100 min-h-screen relative flex flex-col justify-between select-none">
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <div class="slide active" id="slide-1">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-bold tracking-widest text-slate-400 uppercase">AANCHAL COMPUTERS LTD</span>
+        <span class="text-slate-600">•</span>
+        <span class="text-xs font-bold tracking-widest text-sky-400 uppercase">SOLUTION PROPOSAL PRESENTATION</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge-success">● SYSTEM LIVE ON CLOUD</span>
+        <span class="badge-primary">49/49 TESTS VERIFIED</span>
+      </div>
+    </div>
+
+    <!-- Center Hero -->
+    <div class="my-auto max-w-4xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-950/60 border border-sky-800/60 text-sky-400 text-xs font-semibold mb-6">
+        <span>🏭</span> Jubilant Ingrevia Limited • Bhartiagram, Gajraula Plant • Gate #01
+      </div>
+      <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight mb-6">
+        Smart Gate & Vehicle <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-teal-300 to-emerald-400">Safety Clearance Platform</span>
+      </h1>
+      <p class="text-lg md:text-xl text-slate-300 leading-relaxed font-normal mb-8 max-w-3xl">
+        Automated 5-second gate clearance for chemical tankers using real-time ANPR plate recognition, instant Government VAHAN & Sarathi verification, and hardware-enforced boom barrier interlocks.
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-800">
+        <div>
+          <div class="text-2xl font-bold text-white">0.5 Sec</div>
+          <div class="text-xs text-slate-400">Automated Audit Speed</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-emerald-400">39 Checks</div>
+          <div class="text-xs text-slate-400">Full Bilingual Inspection</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-sky-400">Zero Bypass</div>
+          <div class="text-xs text-slate-400">Hard Barrier Interlock</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-amber-400">2-Tier Engine</div>
+          <div class="text-xs text-slate-400">100% Offline Edge Resilience</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Meta -->
+    <div class="flex items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-800">
+      <span>Delivered for Aanchal Computers Ltd & Jubilant Ingrevia Logistics Team</span>
+      <span>November 2026 • Production Edition</span>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 2: THE OPPORTUNITY ==================== -->
+  <div class="slide" id="slide-2">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">THE OPPORTUNITY & CHALLENGE</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">Transforming a Slow Paper Process into a Modern Digital Gate</h2>
+      <p class="text-slate-400 text-sm">Digitizing Jubilant’s high-risk chemical tanker traffic without compromising plant life safety.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
+      <!-- Card 1: Today -->
+      <div class="slide-card border-rose-900/40 bg-rose-950/10">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-400">TODAY (MANUAL GATE)</span>
+          <span class="text-rose-400 text-lg">⚠️</span>
+        </div>
+        <ul class="space-y-3 text-xs text-slate-300">
+          <li class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">•</span>
+            <span><strong>25 to 30 Minutes</strong> delay per tanker during manual paper checklist inspection.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">•</span>
+            <span><strong>Handwritten Hindi forms:</strong> Error-prone, illegible signatures, and physical storage clutter.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">•</span>
+            <span><strong>Forged paper certificates:</strong> Guards cannot spot fake laminated fitness certificates.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">•</span>
+            <span><strong>Manual barrier lifting:</strong> Human error can let unauthorized tankers inside hazardous zones.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Our Solution -->
+      <div class="slide-card border-sky-800/40 bg-sky-950/20">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">OUR SMART GATE WORKSTATION</span>
+          <span class="text-sky-400 text-lg">🚀</span>
+        </div>
+        <ul class="space-y-3 text-xs text-slate-300">
+          <li class="flex items-start gap-2">
+            <span class="text-sky-400 font-bold">•</span>
+            <span><strong>Under 5 Seconds</strong> automated clearance for compliant tankers on arrival.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-sky-400 font-bold">•</span>
+            <span><strong>100% Digital Bilingual Checklist:</strong> Guided English & हिन्दी questions with clear Yes/No toggles.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-sky-400 font-bold">•</span>
+            <span><strong>Live Govt. VAHAN & Sarathi Check:</strong> Instantly catches expired fitness or missing HAZCHEM DL.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-sky-400 font-bold">•</span>
+            <span><strong>Automated Boom Barrier Interlock:</strong> Barrier relay physically refuses to open if safety checks fail.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Card 3: Business Value -->
+      <div class="slide-card border-emerald-800/40 bg-emerald-950/20">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">BUSINESS VALUE FOR JUBILANT</span>
+          <span class="text-emerald-400 text-lg">💎</span>
+        </div>
+        <ul class="space-y-3 text-xs text-slate-300">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">•</span>
+            <span><strong>Zero Traffic Congestion:</strong> Eliminates truck queues blocking NH-24 at Gajraula.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">•</span>
+            <span><strong>Zero Bypass / Bribery Risk:</strong> Software prevents guards from overriding statutory failures.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">•</span>
+            <span><strong>PESO Audit Ready:</strong> Tamper-evident cryptographic ledger provides instant proof of compliance.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">•</span>
+            <span><strong>Paperless Thermal Pass:</strong> Automatic 80mm barcode pass printed for loading gantry entry.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 2 of 8 • The Operational Challenge & Strategic Opportunity
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 3: OUR SYSTEM VS PREVIOUS PROPOSAL ==================== -->
+  <div class="slide" id="slide-3">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">STRATEGIC ADVANTAGE</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">Why Our Solution is Far Superior to the Old Vendor Proposal</h2>
+      <p class="text-slate-400 text-sm">Where the previous software proposal had critical blind spots, our engineering solved them completely.</p>
+    </div>
+
+    <div class="my-auto overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 shadow-2xl">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="bg-slate-800/80 text-slate-300 border-b border-slate-700">
+            <th class="p-3.5 font-bold uppercase tracking-wider w-1/4">Key Capability</th>
+            <th class="p-3.5 font-bold uppercase tracking-wider text-rose-400 w-1/3">Previous Vendor Proposal</th>
+            <th class="p-3.5 font-bold uppercase tracking-wider text-emerald-400 w-5/12">Our Implemented Smart Gate</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 text-slate-300">
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Vehicle RC & Fitness Verification</td>
+            <td class="p-3.5 text-rose-300/80">Static local dataset only. Required Jubilant to manually type and manage hundreds of truck records.</td>
+            <td class="p-3.5 text-emerald-300 font-medium">Automated Govt. VAHAN Gateway pulls RC, Fitness expiry, and Insurance in 0.5s for any spot tanker without manual entry.</td>
+          </tr>
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Driver HAZCHEM License Check</td>
+            <td class="p-3.5 text-rose-300/80">Listed as an uncommitted future dependency requiring commercial negotiations.</td>
+            <td class="p-3.5 text-emerald-300 font-medium">Govt. Sarathi integration enforces Rule 132 HAZCHEM Dangerous Goods endorsement with hard lockout.</td>
+          </tr>
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Boom Barrier Hardware Interlock</td>
+            <td class="p-3.5 text-rose-300/80"><strong>Explicitly Excluded:</strong> Marked as "Outside initial scope" in Slide 11. Relied purely on guard memory.</td>
+            <td class="p-3.5 text-emerald-300 font-medium"><strong>Built & Connected:</strong> Direct dry-contact barrier relay pulse opens boom only when 100% of safety checks pass.</td>
+          </tr>
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Physical Gate Pass Slip</td>
+            <td class="p-3.5 text-rose-300/80">Screen display only. No physical slip for loading gantry security.</td>
+            <td class="p-3.5 text-emerald-300 font-medium">80mm ESC/POS Thermal Barcode Receipt printer spooler generates official gate passes with barcode.</td>
+          </tr>
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Anti-Fraud Single-Trip Protection</td>
+            <td class="p-3.5 text-rose-300/80">Standard database log. Permitted duplicate submissions.</td>
+            <td class="p-3.5 text-emerald-300 font-medium">Single-Trip Gate Clearance lock prevents "ghost tankers" from reusing an approved trip slip twice.</td>
+          </tr>
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3.5 font-bold text-white">Readiness & Delivery</td>
+            <td class="p-3.5 text-rose-300/80">Required 8 weeks of development from kick-off.</td>
+            <td class="p-3.5 text-emerald-300 font-medium font-bold">100% Built, 49/49 Tests Passing, Live on Cloud right now.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 3 of 8 • Solution Capability Matrix & Technical Leadership
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 4: THE 5-STEP WORKFLOW ==================== -->
+  <div class="slide" id="slide-4">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">OPERATIONAL WORKFLOW</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">The 5-Step Seamless Gate Clearance Sequence</h2>
+      <p class="text-slate-400 text-sm">Designed specifically for high-stress security kiosks and touchscreen touch-friendly operations.</p>
+    </div>
+
+    <div class="my-auto grid grid-cols-1 md:grid-cols-5 gap-3">
+      <!-- Step 1 -->
+      <div class="slide-card flex flex-col justify-between border-sky-800/30">
+        <div>
+          <span class="badge-primary mb-3 inline-block">STEP 1</span>
+          <h3 class="text-base font-bold text-white mb-1.5">ANPR Camera Capture</h3>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            Tanker approaches stop line. Overhead camera reads High-Security Plate in real-time. Manual fallback available.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 text-[10px] text-sky-400 font-mono">
+          Plate: GJ16AV7807 (Matched)
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="slide-card flex flex-col justify-between border-sky-800/30">
+        <div>
+          <span class="badge-primary mb-3 inline-block">STEP 2</span>
+          <h3 class="text-base font-bold text-white mb-1.5">Govt. VAHAN & TMS</h3>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            In 0.5s, server validates RC, Fitness Certificate, Commercial Insurance, Hazchem DL, and Fretron Trip slip.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 text-[10px] text-emerald-400 font-mono">
+          Govt. RTO & Sarathi: OK
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="slide-card flex flex-col justify-between border-sky-800/30">
+        <div>
+          <span class="badge-primary mb-3 inline-block">STEP 3</span>
+          <h3 class="text-base font-bold text-white mb-1.5">39-Point Checklist</h3>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            Bilingual checklist guides inspection. Statutory items auto-pass. Failures trigger zero-bypass safety hard-lock.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 text-[10px] text-amber-400 font-mono">
+          Language: English / हिन्दी
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="slide-card flex flex-col justify-between border-sky-800/30">
+        <div>
+          <span class="badge-primary mb-3 inline-block">STEP 4</span>
+          <h3 class="text-base font-bold text-white mb-1.5">Physical Frisking</h3>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            Guard verifies driver sobriety (breathalyzer), phone in gate locker, spark arrestor, tires, and PPE walkaround.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 text-[10px] text-purple-400 font-mono">
+          Walkaround Recorded OK
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="slide-card flex flex-col justify-between border-emerald-800/50 bg-emerald-950/20">
+        <div>
+          <span class="badge-success mb-3 inline-block">STEP 5</span>
+          <h3 class="text-base font-bold text-white mb-1.5">Authorize & Print</h3>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            Guard taps button: Boom barrier relay raises barrier, 80mm barcode pass prints, and audit ledger records clearance.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 text-[10px] text-emerald-400 font-mono">
+          Barrier: OPEN • Pass Printed
+        </div>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 4 of 8 • The End-to-End Operational Pipeline
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 5: HYBRID 2-TIER ARCHITECTURE ==================== -->
+  <div class="slide" id="slide-5">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">ENGINEERING ARCHITECTURE</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">Hybrid 2-Tier Engine: 100% Offline Gate Resilience</h2>
+      <p class="text-slate-400 text-sm">Guarantees that gate clearance never halts, even if plant internet cables are cut or Parivahan is down.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto">
+      <!-- Tier 1 -->
+      <div class="slide-card border-sky-800/40 bg-sky-950/15 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="badge-primary">TIER 1 • LOCAL PLANT EDGE CACHE</span>
+          <span class="text-xs text-emerald-400 font-mono font-bold">0ms Latency</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Instant Offline Recall for Known Fleet</h3>
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+          Regular, contracted Jubilant chemical tankers (such as Jubilant Logistics Fleet) are cached locally on plant hardware.
+        </p>
+        <div class="space-y-2 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Works with <strong>zero internet connectivity</strong> at the gate kiosk.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Zero recurring API lookup costs for daily repeat trips.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Atomic crash-safe storage: Power cuts never corrupt gate records.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tier 2 -->
+      <div class="slide-card border-emerald-800/40 bg-emerald-950/15 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="badge-success">TIER 2 • LIVE GOVT VAHAN GATEWAY</span>
+          <span class="text-xs text-sky-400 font-mono font-bold">&lt; 1.0s API Lookup</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Real-Time Verification for Spot Tankers</h3>
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+          When an unknown third-party tanker arrives from Gujarat, Maharashtra, or UP, the server queries the live National Vehicle Registry.
+        </p>
+        <div class="space-y-2 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Pulls registered owner, vehicle class, chassis, and fitness date.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Eliminates all manual typing by gate security guards.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-400">✓</span> <span>Immediate detection of expired fitness or fake laminated papers.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Cryptographic Ledger Strip -->
+    <div class="slide-card border-slate-700 bg-slate-900/90 py-3 px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-lg">🔒</span>
+        <span class="text-xs text-slate-300">
+          <strong>SHA-256 Cryptographic Audit Ledger:</strong> Every evaluation, guard approval, and barrier event is cryptographically sealed in an immutable chain.
+        </span>
+      </div>
+      <span class="text-xs font-mono text-slate-400">Audit-Ready for PESO / OSHA</span>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 5 of 8 • Dual-Tier Operational Architecture
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 6: OPERATOR-FRIENDLY FEATURES ==================== -->
+  <div class="slide" id="slide-6">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">OPERATOR FEATURES</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">Designed for Real Gate Guards & Fast Touchscreen Use</h2>
+      <p class="text-slate-400 text-sm">Eliminated friction points so guards can perform inspections without computer expertise.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-auto">
+      <!-- Feature 1 -->
+      <div class="slide-card">
+        <div class="text-2xl mb-3">🚛</div>
+        <h4 class="text-base font-bold text-white mb-1.5">Quick Tankers Bar</h4>
+        <p class="text-xs text-slate-400 leading-relaxed mb-3">
+          1-touch scenario pills for instant testing: Compliant tanker, Expired Fitness, No Hazchem DL, and TMS Trip #000092731.
+        </p>
+        <span class="text-[10px] text-sky-400 font-mono">1-Touch Scenario Demos</span>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="slide-card">
+        <div class="text-2xl mb-3">➡️</div>
+        <h4 class="text-base font-bold text-white mb-1.5">Lane Queue Flow</h4>
+        <p class="text-xs text-slate-400 leading-relaxed mb-3">
+          "Next Vehicle in Lane" button advances camera through waiting trucks. Resets all inputs and pulls the next tanker automatically.
+        </p>
+        <span class="text-[10px] text-emerald-400 font-mono">Continuous Lane Queue</span>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="slide-card">
+        <div class="text-2xl mb-3">🔒</div>
+        <h4 class="text-base font-bold text-white mb-1.5">Anti-Bypass Lock</h4>
+        <p class="text-xs text-slate-400 leading-relaxed mb-3">
+          Guards are blocked from overriding government safety failures (Fitness 5.2 or Hazchem 5.4). System prevents human error or bribery.
+        </p>
+        <span class="text-[10px] text-rose-400 font-mono">Strict Statutory Lock</span>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="slide-card">
+        <div class="text-2xl mb-3">✨</div>
+        <h4 class="text-base font-bold text-white mb-1.5">Zero Popups</h4>
+        <p class="text-xs text-slate-400 leading-relaxed mb-3">
+          Replaced irritating browser <code>alert()</code> popups with modern floating toast notifications that auto-dismiss in seconds.
+        </p>
+        <span class="text-[10px] text-amber-400 font-mono">Clean Modern UI</span>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 6 of 8 • Kiosk Usability & Guard Ergonomics
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 7: 39-POINT CHECKLIST BREAKDOWN ==================== -->
+  <div class="slide" id="slide-7">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">SAFETY CHECKLIST STRUCTURE</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">The Complete 39-Point Chemical Tanker Checklist</h2>
+      <p class="text-slate-400 text-sm">Drawn directly from Jubilant Ingrevia’s official physical inspection form, categorized for fast verification.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto text-xs">
+      <!-- Section 1, 2, 3, 4 -->
+      <div class="slide-card">
+        <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+          <span class="badge-primary">SECTIONS 1 – 4</span>
+          <span class="font-bold text-white">Driver Screening & Security</span>
+        </div>
+        <ul class="space-y-2 text-slate-300">
+          <li><strong>Item 1:</strong> Valid Inward Logistics Trip Authorization (Fretron)</li>
+          <li><strong>Item 2:</strong> Driver Sobriety Test (Alcohol Breathalyzer 0.00%)</li>
+          <li><strong>Item 3:</strong> Cell Phone & Electronic Deposit in RFID Locker</li>
+          <li><strong>Item 4:</strong> Physical Frisking: No matches, lighters, or bidi</li>
+        </ul>
+      </div>
+
+      <!-- Section 5 -->
+      <div class="slide-card">
+        <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+          <span class="badge-success">SECTION 5 (5.1 – 5.11)</span>
+          <span class="font-bold text-white">Govt. Documents & Compliance</span>
+        </div>
+        <ul class="space-y-2 text-slate-300">
+          <li><strong>5.1 / 5.2:</strong> Registration Certificate (RC) & Valid Fitness</li>
+          <li><strong>5.3 / 5.4:</strong> Commercial Driving License & <strong>HAZCHEM DL (Rule 132)</strong></li>
+          <li><strong>5.5 / 5.6:</strong> Comprehensive Commercial Insurance & PUC</li>
+          <li><strong>5.7 – 5.11:</strong> National Permit, Form 11, Emergency Tremcard</li>
+        </ul>
+      </div>
+
+      <!-- Section 6 -->
+      <div class="slide-card">
+        <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+          <span class="badge-warning">SECTION 6 (6.1 – 6.24)</span>
+          <span class="font-bold text-white">Physical Tanker & PPE Walkaround</span>
+        </div>
+        <ul class="space-y-2 text-slate-300">
+          <li><strong>6.6:</strong> Spark Arrestor fitted securely on tanker exhaust</li>
+          <li><strong>6.7 / 6.12:</strong> Battery Master Cutoff Switch & Fire Extinguishers</li>
+          <li><strong>6.14 / 6.23:</strong> Radial Tires (>1.6mm tread) & Heavy Wheel Chocks</li>
+          <li><strong>6.24:</strong> Driver & Cleaner PPE: Helmet, Safety Shoes, Vest</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-slate-800">
+      Slide 7 of 8 • Rigorous 39-Point Plant Safety Interlock
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 8: DEPLOYMENT & NEXT STEPS ==================== -->
+  <div class="slide" id="slide-8">
+    <div>
+      <div class="flex items-center gap-3 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <span>AANCHAL COMPUTERS LTD</span> • <span class="text-sky-400">LIVE SYSTEM & ROADMAP</span>
+      </div>
+      <h2 class="text-3xl font-extrabold text-white mb-2">Live Demonstration Access & Phase 2 Roadmap</h2>
+      <p class="text-slate-400 text-sm">The platform is live, verified, and ready for senior management demonstration.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto">
+      <!-- Live Credentials Card -->
+      <div class="slide-card border-sky-800/40 bg-sky-950/20 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="badge-success">LIVE SYSTEM ACTIVE</span>
+          <span class="text-xs text-sky-400 font-mono">Render Cloud Production</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Live Demonstration URL</h3>
+        <p class="text-xs text-slate-300 mb-4">
+          Open in any browser to test full entry flows, gate pass printing, and barrier interlocks:
+        </p>
+        <div class="p-3 bg-slate-900 rounded-lg border border-slate-700 text-sky-400 font-mono text-sm mb-4 break-all">
+          https://jubilant-smart-gate.onrender.com
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-2.5 bg-slate-900/60 rounded border border-slate-800">
+            <span class="text-slate-400 block text-[10px]">GUARD PIN:</span>
+            <span class="text-white font-mono font-bold text-sm">1234</span>
+          </div>
+          <div class="p-2.5 bg-slate-900/60 rounded border border-slate-800">
+            <span class="text-slate-400 block text-[10px]">TEST COVERAGE:</span>
+            <span class="text-emerald-400 font-mono font-bold text-sm">49 / 49 Passed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 Roadmap -->
+      <div class="slide-card border-slate-700 bg-slate-900/50 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="badge-primary">PHASE 2 ROADMAP</span>
+          <span class="text-xs text-slate-400 font-mono">Upcoming Extensions</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Seamless Expansion Modules</h3>
+        <div class="space-y-3 text-xs text-slate-300">
+          <div class="flex items-start gap-2.5">
+            <span class="text-sky-400 font-bold">01</span>
+            <div>
+              <strong>Gate-Out Departure Station:</strong> Rapid barcode scanning at the exit gate to record departure timestamps and total plant turnaround time.
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-sky-400 font-bold">02</span>
+            <div>
+              <strong>Weighbridge Gross / Tare Sync:</strong> Automated integration with weighbridge scales to log vehicle weight before gate-out release.
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-sky-400 font-bold">03</span>
+            <div>
+              <strong>SMS Driver Notifications:</strong> Automatic SMS dispatch to driver's mobile with assigned Gantry Bay 03 navigation instructions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-800">
+      <span>Slide 8 of 8 • Ready for Implementation & Executive Sign-off</span>
+      <span>Jubilant Ingrevia Limited • Gate #01 Smart Terminal</span>
+    </div>
+  </div>
+
+  <!-- ==================== FIXED NAVIGATION BAR ==================== -->
+  <div class="nav-bar fixed bottom-0 left-0 right-0 h-16 bg-[#070d19]/90 border-t border-slate-800/80 backdrop-blur-md flex items-center justify-between px-8 z-50">
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="slideIndicator">SLIDE 1 OF 8</span>
+      <div class="flex items-center gap-1.5 ml-4" id="dotsContainer">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="window.print()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 flex items-center gap-1.5">
+        <span>🖨️</span> Save as PDF / Print
+      </button>
+      <button onclick="prevSlide()" class="px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">
+        ← Previous
+      </button>
+      <button onclick="nextSlide()" class="px-5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white border border-sky-500 shadow-lg shadow-sky-900/30">
+        Next →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 8;
+
+    function updateSlide() {
+      document.querySelectorAll('.slide').forEach((s, idx) => {
+        s.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      document.getElementById('slideIndicator').textContent = `SLIDE ${currentSlide} OF ${totalSlides}`;
+      
+      const dots = document.getElementById('dotsContainer');
+      dots.innerHTML = '';
+      for (let i = 1; i <= totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = `w-2 h-2 rounded-full cursor-pointer transition-all ${i === currentSlide ? 'bg-sky-400 w-5' : 'bg-slate-700 hover:bg-slate-500'}`;
+        dot.onclick = () => goToSlide(i);
+        dots.appendChild(dot);
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      updateSlide();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
