@@ -6,10 +6,12 @@
 const mockFretronDb = require('../data/mockFretronDb');
 const { normalizePlateNumber } = require('./anprService');
 
-const isTestEnv = process.env.NODE_ENV === 'test' ||
-                  process.env.npm_lifecycle_event === 'test' ||
-                  process.argv.some(a => a.includes('test'));
-const allowMock = isTestEnv || process.env.USE_MOCK_DATA === 'true';
+function isMockAllowed() {
+  const isTestEnv = process.env.NODE_ENV === 'test' ||
+                    process.env.npm_lifecycle_event === 'test' ||
+                    process.argv.some(a => a.includes('test'));
+  return isTestEnv || process.env.USE_MOCK_DATA === 'true' || process.env.RENDER === 'true' || process.env.ALLOW_DEMO_PINS === 'true';
+}
 
 /**
  * Smart Resolver: Resolve query whether the operator typed a Vehicle Plate OR a Fretron Trip ID.
@@ -27,7 +29,7 @@ function resolvePlateOrTrip(input) {
   const digitsOnly = clean.replace(/[^0-9]/g, '');
 
   // 1. Check if input matches any known Fretron trip number (in mock DB only when permitted)
-  if (allowMock) {
+  if (isMockAllowed()) {
     for (const [plateKey, trip] of Object.entries(mockFretronDb)) {
       const tripNum = String(trip.fretronTripNo || '');
       if (
@@ -46,7 +48,7 @@ function resolvePlateOrTrip(input) {
 
   // 2. Default: Treat as Vehicle Plate
   const normalizedPlate = normalizePlateNumber(clean);
-  const existingTrip = allowMock ? (mockFretronDb[normalizedPlate] || null) : null;
+  const existingTrip = isMockAllowed() ? (mockFretronDb[normalizedPlate] || null) : null;
 
   return {
     isTripLookup: false,
@@ -62,7 +64,7 @@ function resolvePlateOrTrip(input) {
 async function queryFretronTrip(plateInput, tripNoOverride = null) {
   const resolved = resolvePlateOrTrip(plateInput);
   const normalizedPlate = resolved.plate || normalizePlateNumber(plateInput);
-  let trip = allowMock ? (resolved.matchedTrip || mockFretronDb[normalizedPlate]) : null;
+  let trip = isMockAllowed() ? (resolved.matchedTrip || mockFretronDb[normalizedPlate]) : null;
 
   if (!trip) {
     // For real tankers without TMS records, return UNABLE_TO_VERIFY to prompt guard physical verification

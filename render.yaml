@@ -8,5 +8,7 @@ services:
     envVars:
       - key: ALLOW_DEMO_PINS
         value: "true"
+      - key: USE_MOCK_DATA
+        value: "true"
       - key: NODE_ENV
         value: production
