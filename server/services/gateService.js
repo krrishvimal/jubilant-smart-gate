@@ -607,6 +607,16 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
   const hasAuthorizedTrip = fretronResult.hasActiveTrip || (options.itemOverrides && options.itemOverrides['1'] && options.itemOverrides['1'].status === 'PASS');
   const isBarrierLocked = criticalFailures.length > 0 || (!hasAuthorizedTrip && !fretronResult.unableToVerify);
 
+  const arrivalTripId = fretronResult?.fretronTripNo || arrivalId || inspectionId;
+  const keyPrefix = SHADOW_PILOT_MODE ? 'SHADOW_' : 'LIVE_';
+  const arrivalKey = `${keyPrefix}${targetPlate}_${arrivalTripId}`;
+  let isAlreadyAuthorized = false;
+  try {
+    isAlreadyAuthorized = Boolean(isArrivalCleared(arrivalKey));
+  } catch (e) {
+    isAlreadyAuthorized = false;
+  }
+
   let overallGateDecision = "APPROVED";
   if (isBarrierLocked) {
     overallGateDecision = "REJECTED_BARRIER_LOCKED";
@@ -617,6 +627,7 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
   const inspectionSummary = {
     inspectionId,
     arrivalId,
+    isAlreadyAuthorized,
     timestamp: now.toISOString(),
     plant: "Jubilant Ingrevia Limited, Bhartiagram, Gajraula",
     gateId: "GATE-01-NORTH-MAIN",
@@ -693,14 +704,6 @@ function submitGuardApproval(inspectionId, guardUser, guardRemarks = "") {
     return { success: false, error: "Inspection session not found or expired" };
   }
 
-  // Enforce single-use authorization rule (Prevents duplicate re-submissions)
-  if (inspection.gateDecision === "ENTRY_AUTHORIZED" || inspection.isUsed) {
-    return {
-      success: false,
-      error: "SINGLE-USE VIOLATION: This gate clearance pass has already been authorized and used to raise the barrier. Each authorization is strictly single-use."
-    };
-  }
-
   // Enforce arrival-bound single approval (Double-click / multiple-inspection prevention)
   // Prefix with SHADOW_ vs LIVE_ so trial runs never consume real plant trips
   const arrivalTripId = inspection.trip?.fretronTripNo || inspection.arrivalId || inspection.inspectionId;
@@ -708,8 +711,11 @@ function submitGuardApproval(inspectionId, guardUser, guardRemarks = "") {
   const arrivalKey = `${keyPrefix}${inspection.vehicle.plateNumber}_${arrivalTripId}`;
   try {
     if (isArrivalCleared(arrivalKey)) {
+      const existingPass = getGatePass(arrivalKey) || getGatePass(inspection.vehicle.plateNumber) || null;
       return {
         success: false,
+        alreadyAuthorized: true,
+        printedSlipData: existingPass?.printedSlipData || null,
         error: `ARRIVAL ALREADY AUTHORIZED: Vehicle ${inspection.vehicle.plateNumber} has already received gate clearance for this arrival (${arrivalTripId}). Duplicate approvals are strictly blocked.`
       };
     }
@@ -717,6 +723,14 @@ function submitGuardApproval(inspectionId, guardUser, guardRemarks = "") {
     return {
       success: false,
       error: `STORAGE_INTEGRITY_HALT: Arrival clearance database is damaged or unreadable (${storageErr.message}). Approvals halted to maintain gate safety.`
+    };
+  }
+
+  // Enforce single-use authorization rule (Prevents duplicate re-submissions)
+  if (inspection.gateDecision === "ENTRY_AUTHORIZED" || inspection.isUsed) {
+    return {
+      success: false,
+      error: "SINGLE-USE VIOLATION: This gate clearance pass has already been authorized and used to raise the barrier. Each authorization is strictly single-use."
     };
   }
 

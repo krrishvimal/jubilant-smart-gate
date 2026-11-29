@@ -22,6 +22,47 @@ const state = {
   }
 };
 
+/**
+ * Modern In-App Toast & Notification System (Replaces Native Browser Popups)
+ */
+function showToast(message, type = 'info', durationMs = 4500) {
+  let container = document.getElementById('appToastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'appToastContainer';
+    container.className = 'app-toast-container';
+    document.body.appendChild(container);
+  }
+
+  const icons = {
+    success: '&#9989;',
+    error: '&#9940;',
+    warning: '&#9888;&#65039;',
+    info: '&#8505;&#65039;'
+  };
+
+  const toast = document.createElement('div');
+  toast.className = `app-toast toast-${type}`;
+  toast.innerHTML = `
+    <span class="app-toast-icon">${icons[type] || icons.info}</span>
+    <div class="app-toast-body">${String(message).replace(/\n/g, '<br>')}</div>
+    <button class="app-toast-close" onclick="this.parentElement.remove()">&times;</button>
+  `;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-12px)';
+    setTimeout(() => toast.remove(), 320);
+  }, durationMs);
+}
+
+// Global Alert Trap: Prevent ANY native browser popup alerts across the app
+window.alert = function(msg) {
+  showToast(String(msg), 'warning');
+};
+
 // Comprehensive Bilingual (English & हिन्दी) Dictionary
 const I18N = {
   en: {
@@ -341,7 +382,7 @@ async function performGuardLogin() {
   const shift = document.getElementById('loginGuardShift').value;
 
   if (pin.length < 4) {
-    alert('Please enter your 4-digit Security PIN (e.g. 1234)');
+    showToast('Please enter your 4-digit Security PIN (e.g. 1234)', 'warning');
     return;
   }
 
@@ -365,14 +406,16 @@ async function performGuardLogin() {
       updateGuardProfile(data.user.name, data.user.badge || 'G-101', data.user.shift || shift);
       document.getElementById('loginScreenModal').style.display = 'none';
 
+      showToast(`Terminal Unlocked: Welcome ${data.user.name} (${data.user.badge || 'G-101'})`, 'success');
+
       // Immediately evaluate and display vehicle details upon unlocking terminal
       evaluateCurrentVehicle();
     } else {
-      alert(`Login Failed: ${data.error || 'Invalid Security PIN'}`);
+      showToast(`Login Failed: ${data.error || 'Invalid Security PIN'}`, 'error');
     }
   } catch (err) {
     console.error('Authentication Error:', err);
-    alert('Server connection error during guard login.');
+    showToast('Server connection error during guard login.', 'error');
   }
 }
 
@@ -547,10 +590,10 @@ async function deleteGuard(id) {
         renderGuardsTable(listData.guards);
       }
     } else {
-      alert(data.error || 'Failed to deactivate guard');
+      showToast(data.error || 'Failed to deactivate guard', 'error');
     }
   } catch (err) {
-    alert('Server connection error');
+    showToast('Server connection error', 'error');
   }
 }
 
@@ -662,7 +705,7 @@ function setupEventListeners() {
       if (pin) {
         window.desktopAPI.toggleKiosk(pin).then(res => {
           if (!res.success) {
-            alert(res.error || 'Access Denied: Incorrect Supervisor PIN');
+            showToast(res.error || 'Access Denied: Incorrect Supervisor PIN', 'error');
           }
         });
       }
@@ -1204,16 +1247,36 @@ function renderInspectionUI(inspection) {
   // 5. Update Guard Approval Button State (Codex Safety Interlock)
   const btnApprove = document.getElementById('btnGuardApprove');
   if (btnApprove) {
-    if (inspection.gateDecision === 'REJECTED_BARRIER_LOCKED') {
+    if (inspection.gateDecision === 'ENTRY_AUTHORIZED' || inspection.isAlreadyAuthorized) {
+      btnApprove.disabled = false;
+      btnApprove.style.opacity = '1';
+      btnApprove.style.cursor = 'pointer';
+      btnApprove.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
+      btnApprove.innerHTML = `<span class="btn-icon">&#9989;</span> <span>${isHi ? 'प्रवेश अधिकृत • गेट पास देखें' : 'ENTRY AUTHORIZED • VIEW PASS'}</span>`;
+      btnApprove.title = 'Vehicle arrival is already authorized. Tap to view or reprint pass slip.';
+      btnApprove.onclick = () => {
+        if (inspection.printedSlipData) {
+          showPrintModal(inspection.printedSlipData);
+        } else {
+          showToast(isHi ? 'वाहन पहले से अधिकृत है। नया टेस्ट करने के लिए "Start New Visit" दबाएं।' : 'Vehicle is already authorized for this arrival. Tap "Start New Visit" to test a fresh arrival.', 'info', 5000);
+        }
+      };
+    } else if (inspection.gateDecision === 'REJECTED_BARRIER_LOCKED') {
       btnApprove.disabled = true;
       btnApprove.style.opacity = '0.45';
       btnApprove.style.cursor = 'not-allowed';
+      btnApprove.style.background = '';
+      btnApprove.innerHTML = `<span class="btn-icon">&#128274;</span> <span>${isHi ? 'प्रवेश अस्वीकृत • सुरक्षा उल्लंघन' : 'APPROVAL LOCKED • VIOLATION DETECTED'}</span>`;
       btnApprove.title = 'Approval disabled: Critical safety violation detected';
+      btnApprove.onclick = handleGuardApproval;
     } else {
       btnApprove.disabled = false;
       btnApprove.style.opacity = '1';
       btnApprove.style.cursor = 'pointer';
+      btnApprove.style.background = '';
+      btnApprove.innerHTML = `<span class="btn-icon">&#10004;</span> <span id="i18n_btn_approve">${isHi ? 'प्रवेश अधिकृत करें एवं बैरियर उठाएं' : 'Authorize Entry & Raise Barrier'}</span>`;
       btnApprove.title = 'Authorize Entry & Raise Barrier';
+      btnApprove.onclick = handleGuardApproval;
     }
   }
 }
@@ -1241,19 +1304,19 @@ function formatVerificationSource(type, isHi) {
  */
 async function handleGuardApproval() {
   if (!state.activeInspection) {
-    alert('APPROVAL BLOCKED: No active vehicle inspection loaded. Please select and inspect a valid vehicle first.');
+    showToast('APPROVAL BLOCKED: No active vehicle inspection loaded. Please select and inspect a valid vehicle first.', 'warning');
     return;
   }
 
   const btnApprove = document.getElementById('btnGuardApprove');
   if (btnApprove && btnApprove.disabled) {
-    alert('APPROVAL BLOCKED: Current vehicle has unresolved safety violations or is not eligible for entry authorization.');
+    showToast('APPROVAL BLOCKED: Current vehicle has unresolved safety violations or pending physical checks.', 'warning');
     return;
   }
 
   const authToken = localStorage.getItem('jubilant_auth_token') || sessionStorage.getItem('jubilant_auth_token');
   if (!authToken) {
-    alert('Security Error: No active guard session. Please authenticate with your PIN.');
+    showToast('Security Error: No active guard session. Please authenticate with your PIN.', 'warning');
     document.getElementById('loginScreenModal').style.display = 'flex';
     return;
   }
@@ -1276,7 +1339,7 @@ async function handleGuardApproval() {
     });
 
     if (response.status === 401) {
-      alert('Security Session Expired: Please re-authenticate with your PIN.');
+      showToast('Security Session Expired: Please re-authenticate with your PIN.', 'warning');
       localStorage.removeItem('jubilant_auth_token');
       sessionStorage.removeItem('jubilant_auth_token');
       localStorage.removeItem('jubilant_guard_logged_in');
@@ -1295,15 +1358,21 @@ async function handleGuardApproval() {
     }
 
     if (result.success) {
-      // Show print modal for the authorized vehicle
+      showToast('Gate Entry Cleared! Official Pass Generated.', 'success');
       showPrintModal(result.printedSlipData);
-      // Re-evaluate ONLY this identical vehicle and visit to update UI to authorized state
       await evaluateCurrentVehicle();
     } else {
-      alert(`GUARD APPROVAL BLOCKED:\n\n${result.error}`);
+      if (result.alreadyAuthorized || (result.error && result.error.includes('ALREADY AUTHORIZED'))) {
+        showToast('Vehicle already received gate clearance for this arrival. Tap "Start New Visit" to test again.', 'info', 5000);
+        if (result.printedSlipData) {
+          showPrintModal(result.printedSlipData);
+        }
+      } else {
+        showToast(`Guard Approval Blocked: ${result.error}`, 'error', 5000);
+      }
     }
   } catch (err) {
-    alert('Communication error with gate controller.');
+    showToast('Communication error with gate controller.', 'error');
   }
 }
 
@@ -1312,37 +1381,39 @@ async function handleGuardApproval() {
  */
 function startNewArrivalVisit() {
   if (!state.currentVehicle) {
-    alert('Please select or scan a vehicle first.');
+    showToast('Please select or scan a vehicle first.', 'warning');
     return;
   }
   const isHi = (state.currentLanguage === 'hi');
-  const msg = isHi 
-    ? `वाहन ${state.currentVehicle} के लिए एक नई यात्रा (New Visit) दर्ज करें? इससे नया Arrival ID बनेगा और पिछले सभी निरीक्षण इनपुट रीसेट होंगे।` 
-    : `Start a new return visit for vehicle ${state.currentVehicle}? This creates a fresh Arrival ID for this trip and resets prior inspection inputs.`;
-  if (confirm(msg)) {
-    // Reset all prior inspection inputs when a new visit starts (Codex point 1)
-    state.activeInspection = null;
-    state.itemOverrides = {};
-    state.friskingDone = false;
-    state.alcoholDetected = false;
-    state.mobileDeposited = false;
-    state.newArrivalPending = true;
 
-    // Immediately disable approval and render loading state
-    renderLoadingOrFailedState(state.currentVehicle, null);
+  // Reset all prior inspection inputs when a new visit starts (Codex point 1)
+  state.activeInspection = null;
+  state.itemOverrides = {};
+  state.friskingDone = false;
+  state.alcoholDetected = false;
+  state.mobileDeposited = false;
+  state.newArrivalPending = true;
 
-    evaluateCurrentVehicle({ newArrival: true });
-  }
+  // Immediately disable approval and render loading state
+  renderLoadingOrFailedState(state.currentVehicle, null);
+
+  evaluateCurrentVehicle({ newArrival: true });
+  showToast(
+    isHi ? `वाहन ${state.currentVehicle} के लिए नया आगमन शुरू हुआ।` : `Fresh arrival visit started for vehicle ${state.currentVehicle}.`,
+    'success'
+  );
 }
 
 /**
  * Handle Emergency Lock (Simulation during Shadow Pilot)
  */
 function handleEmergencyLock() {
-  alert('SHADOW PILOT SIMULATION:\n\n[SIMULATED EMERGENCY LOCKDOWN]\nHardware relays and sirens are physically decoupled during this trial.\n\n⚠️ IMPORTANT: Guards must use Jubilant\'s existing physical emergency push-buttons and manual controls at Gate #01 for actual plant emergencies.');
+  showToast('SHADOW PILOT: Simulated Emergency Lockdown. Hardware relays decoupled.', 'warning', 5000);
   const heading = document.getElementById('barrierStateText');
-  heading.textContent = 'SIMULATED EMERGENCY LOCKDOWN (HARDWARE DECOUPLED)';
-  heading.style.color = '#f43f5e';
+  if (heading) {
+    heading.textContent = 'SIMULATED EMERGENCY LOCKDOWN (HARDWARE DECOUPLED)';
+    heading.style.color = '#f43f5e';
+  }
 }
 
 /**
@@ -1411,7 +1482,7 @@ function toggleRowOverride(itemId, status) {
     if (status === 'PASS' && state.lastEvaluation && state.lastEvaluation.checklist) {
       const orig = state.lastEvaluation.checklist.find(i => i.id === itemId);
       if (orig && orig.status === 'FAIL' && !state.itemOverrides[itemId]) {
-        alert('SAFETY INTERLOCK ACTIVE: Cannot manually pass an item with an official source-confirmed failure (' + orig.details + '). Rejection must remain on hold.');
+        showToast('SAFETY INTERLOCK ACTIVE: Cannot manually pass an item with an official source-confirmed failure (' + orig.details + '). Rejection must remain on hold.', 'error', 5500);
         return;
       }
     }

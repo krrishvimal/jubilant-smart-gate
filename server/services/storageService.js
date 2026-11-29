@@ -175,15 +175,33 @@ function atomicWriteJson(filePath, data) {
   const tempPath = `${filePath}.tmp.${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
   try {
     fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf8');
-    try {
-      fs.renameSync(tempPath, filePath);
-    } catch (renameErr) {
-      if (renameErr.code === 'EPERM' || renameErr.code === 'EBUSY') {
-        fs.copyFileSync(tempPath, filePath);
-        try { fs.unlinkSync(tempPath); } catch (_) {}
-      } else {
-        throw renameErr;
+    let written = false;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        fs.renameSync(tempPath, filePath);
+        written = true;
+        break;
+      } catch (renameErr) {
+        lastErr = renameErr;
+        if (renameErr.code === 'EPERM' || renameErr.code === 'EBUSY') {
+          try {
+            fs.copyFileSync(tempPath, filePath);
+            written = true;
+            try { fs.unlinkSync(tempPath); } catch (_) {}
+            break;
+          } catch (copyErr) {
+            lastErr = copyErr;
+            const waitEnd = Date.now() + 15;
+            while (Date.now() < waitEnd) {}
+          }
+        } else {
+          throw renameErr;
+        }
       }
+    }
+    if (!written && lastErr) {
+      throw lastErr;
     }
     return true;
   } catch (err) {
