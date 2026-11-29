@@ -1029,6 +1029,7 @@ function loadVehiclePreset(plateNo) {
   renderLoadingOrFailedState(normalized, null);
 
   evaluateCurrentVehicle();
+  showToast(`Loaded Tanker ${normalized} • Running Automated ANPR & VAHAN Evaluation`, 'info', 3000);
 }
 
 /**
@@ -1399,8 +1400,11 @@ function startNewArrivalVisit() {
 
   evaluateCurrentVehicle({ newArrival: true });
   showToast(
-    isHi ? `वाहन ${state.currentVehicle} के लिए नया आगमन शुरू हुआ।` : `Fresh arrival visit started for vehicle ${state.currentVehicle}.`,
-    'success'
+    isHi 
+      ? `वाहन ${state.currentVehicle} के लिए नया आगमन शुरू हुआ: पिछला पास रीसेट, नई जाँच के लिए तैयार!` 
+      : `New Arrival Visit started for ${state.currentVehicle}: Previous pass reset, ready for fresh inspection!`,
+    'success',
+    4000
   );
 }
 
