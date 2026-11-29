@@ -1487,24 +1487,57 @@ function submitQuickViolation(type) {
  * Interactive Row Override on Tab 2
  */
 function toggleRowOverride(itemId, status) {
+  const isHi = (state.currentLanguage === 'hi');
+  const orig = state.lastEvaluation && state.lastEvaluation.checklist
+    ? state.lastEvaluation.checklist.find(i => i.id === itemId)
+    : null;
+
   if (status === 'CLEAR') {
     delete state.itemOverrides[itemId];
-  } else {
-    // Safety Interlock: Block manual PASS on an official source-confirmed failure
-    if (status === 'PASS' && state.lastEvaluation && state.lastEvaluation.checklist) {
-      const orig = state.lastEvaluation.checklist.find(i => i.id === itemId);
-      if (orig && orig.status === 'FAIL' && !state.itemOverrides[itemId]) {
-        showToast('SAFETY INTERLOCK ACTIVE: Cannot manually pass an item with an official source-confirmed failure (' + orig.details + '). Rejection must remain on hold.', 'error', 5500);
-        return;
-      }
+    showToast(
+      isHi 
+        ? `मद ${itemId} रीसेट: आधिकारिक डेटाबेस स्थिति बहाल की गई।` 
+        : `Item ${itemId} reset: Restored to official database record.`,
+      'info',
+      3500
+    );
+  } else if (status === 'PASS') {
+    // Safety Interlock: Block manual PASS on an official source-confirmed failure (VAHAN / Sarathi / Camera)
+    const isOfficialFailure = orig && (orig.status === 'FAIL' || (orig.details && orig.details.includes('CRITICAL')));
+    const isStatutorySource = orig && (orig.type === 'AUTOMATED_VAHAN' || orig.type === 'AUTOMATED_SARATHI' || orig.type === 'AUTOMATED_TMS');
+    
+    if (isOfficialFailure && isStatutorySource) {
+      showToast(
+        isHi
+          ? `🔒 सुरक्षा इंटरलॉक सक्रिय: आधिकारिक सरकारी रिकॉर्ड (${orig.details}) को गार्ड द्वारा 'पास' नहीं किया जा सकता। वाहन प्रवेश अस्वीकृत रहेगा।`
+          : `🔒 STATUTORY SAFETY LOCK: Cannot manually PASS Item ${itemId}. Official Govt record: ${orig.details}. Guard override is strictly prohibited.`,
+        'error',
+        6000
+      );
+      return;
     }
+
     state.itemOverrides[itemId] = {
-      status,
-      details: status === 'PASS'
-        ? `Manually verified & cleared by Guard ${state.currentGuard.name} (${state.currentGuard.badge})`
-        : `Manual safety violation logged by Guard ${state.currentGuard.name} (${state.currentGuard.badge})`
+      status: 'PASS',
+      details: `Manually verified & cleared by Guard ${state.currentGuard.name} (${state.currentGuard.badge})`
     };
+    showToast(
+      isHi ? `मद ${itemId} गार्ड द्वारा सत्यापित: पास` : `Item ${itemId} verified: PASSED by Guard`,
+      'success',
+      3000
+    );
+  } else if (status === 'FAIL') {
+    state.itemOverrides[itemId] = {
+      status: 'FAIL',
+      details: `Manual safety violation logged by Guard ${state.currentGuard.name} (${state.currentGuard.badge})`
+    };
+    showToast(
+      isHi ? `मद ${itemId} पर सुरक्षा उल्लंघन दर्ज किया गया (FAIL)` : `Safety violation logged on Item ${itemId} (FAIL)`,
+      'warning',
+      3500
+    );
   }
+
   evaluateCurrentVehicle();
 }
 
