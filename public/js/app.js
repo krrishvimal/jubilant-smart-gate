@@ -25,7 +25,18 @@ const state = {
 /**
  * Modern In-App Toast & Notification System (Replaces Native Browser Popups)
  */
+let lastToastMessage = '';
+let lastToastTime = 0;
+
 function showToast(message, type = 'info', durationMs = 4500) {
+  const now = Date.now();
+  // Debounce identical toast messages within 800ms to eliminate duplicate popups
+  if (message === lastToastMessage && (now - lastToastTime) < 800) {
+    return;
+  }
+  lastToastMessage = message;
+  lastToastTime = now;
+
   let container = document.getElementById('appToastContainer');
   if (!container) {
     container = document.createElement('div');
@@ -697,7 +708,7 @@ function setupEventListeners() {
     }
   });
 
-  document.getElementById('btnGuardApprove').addEventListener('click', handleGuardApproval);
+  document.getElementById('btnGuardApprove').onclick = handleGuardApproval;
   document.getElementById('btnLockGate').addEventListener('click', handleEmergencyLock);
 
   // Electron Desktop Kiosk Supervisor PIN listener
@@ -1305,77 +1316,86 @@ function formatVerificationSource(type, isHi) {
 /**
  * Handle Guard Approval
  */
+let isSubmittingApproval = false;
+
 async function handleGuardApproval() {
-  if (!state.activeInspection) {
-    showToast('APPROVAL BLOCKED: No active vehicle inspection loaded. Please select and inspect a valid vehicle first.', 'warning');
-    return;
-  }
-
-  const btnApprove = document.getElementById('btnGuardApprove');
-  if (btnApprove && btnApprove.disabled) {
-    showToast('APPROVAL BLOCKED: Current vehicle has unresolved safety violations or pending physical checks.', 'warning');
-    return;
-  }
-
-  const authToken = localStorage.getItem('jubilant_auth_token') || sessionStorage.getItem('jubilant_auth_token');
-  if (!authToken) {
-    showToast('Security Error: No active guard session. Please authenticate with your PIN.', 'warning');
-    document.getElementById('loginScreenModal').style.display = 'flex';
-    return;
-  }
-
-  // Bind this approval submission to the active vehicle and visit session (Codex race-condition lock)
-  const submittedVehicle = state.currentVehicle;
-  const submittedInspectionId = state.activeInspection.inspectionId;
+  if (isSubmittingApproval) return;
+  isSubmittingApproval = true;
 
   try {
-    const response = await fetch('/api/inspection/submit-guard', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
-      body: JSON.stringify({
-        inspectionId: submittedInspectionId,
-        remarks: `Physical frisking completed by Guard ${state.currentGuard.name} (${state.currentGuard.badge}). No contraband found.`
-      })
-    });
+    if (!state.activeInspection) {
+      showToast('APPROVAL BLOCKED: No active vehicle inspection loaded. Please select and inspect a valid vehicle first.', 'warning');
+      return;
+    }
 
-    if (response.status === 401) {
-      showToast('Security Session Expired: Please re-authenticate with your PIN.', 'warning');
-      localStorage.removeItem('jubilant_auth_token');
-      sessionStorage.removeItem('jubilant_auth_token');
-      localStorage.removeItem('jubilant_guard_logged_in');
-      sessionStorage.removeItem('jubilant_guard_logged_in');
+    const btnApprove = document.getElementById('btnGuardApprove');
+    if (btnApprove && btnApprove.disabled) {
+      showToast('APPROVAL BLOCKED: Current vehicle has unresolved safety violations or pending physical checks.', 'warning');
+      return;
+    }
+
+    const authToken = localStorage.getItem('jubilant_auth_token') || sessionStorage.getItem('jubilant_auth_token');
+    if (!authToken) {
+      showToast('Security Error: No active guard session. Please authenticate with your PIN.', 'warning');
       document.getElementById('loginScreenModal').style.display = 'flex';
       return;
     }
 
-    const result = await response.json();
+    // Bind this approval submission to the active vehicle and visit session (Codex race-condition lock)
+    const submittedVehicle = state.currentVehicle;
+    const submittedInspectionId = state.activeInspection.inspectionId;
 
-    // BIND APPROVAL TO VISIT (Codex bug fix): If user switched vehicle/visit while request was in-flight,
-    // NEVER touch the new vehicle's frisking state or trigger evaluate on the new vehicle!
-    if (state.currentVehicle !== submittedVehicle || !state.activeInspection || state.activeInspection.inspectionId !== submittedInspectionId) {
-      console.warn(`STALE_APPROVAL_RESPONSE_IGNORED: Late approval response for ${submittedVehicle} (${submittedInspectionId}) ignored. Current vehicle is ${state.currentVehicle}.`);
-      return;
-    }
+    try {
+      const response = await fetch('/api/inspection/submit-guard', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+          inspectionId: submittedInspectionId,
+          remarks: `Physical frisking completed by Guard ${state.currentGuard.name} (${state.currentGuard.badge}). No contraband found.`
+        })
+      });
 
-    if (result.success) {
-      showToast('Gate Entry Cleared! Official Pass Generated.', 'success');
-      showPrintModal(result.printedSlipData);
-      await evaluateCurrentVehicle();
-    } else {
-      if (result.alreadyAuthorized || (result.error && result.error.includes('ALREADY AUTHORIZED'))) {
-        showToast('Vehicle already received gate clearance for this arrival. Tap "Start New Visit" to test again.', 'info', 5000);
-        if (result.printedSlipData) {
-          showPrintModal(result.printedSlipData);
-        }
-      } else {
-        showToast(`Guard Approval Blocked: ${result.error}`, 'error', 5000);
+      if (response.status === 401) {
+        showToast('Security Session Expired: Please re-authenticate with your PIN.', 'warning');
+        localStorage.removeItem('jubilant_auth_token');
+        sessionStorage.removeItem('jubilant_auth_token');
+        localStorage.removeItem('jubilant_guard_logged_in');
+        sessionStorage.removeItem('jubilant_guard_logged_in');
+        document.getElementById('loginScreenModal').style.display = 'flex';
+        return;
       }
+
+      const result = await response.json();
+
+      // BIND APPROVAL TO VISIT (Codex bug fix): If user switched vehicle/visit while request was in-flight,
+      // NEVER touch the new vehicle's frisking state or trigger evaluate on the new vehicle!
+      if (state.currentVehicle !== submittedVehicle || !state.activeInspection || state.activeInspection.inspectionId !== submittedInspectionId) {
+        console.warn(`STALE_APPROVAL_RESPONSE_IGNORED: Late approval response for ${submittedVehicle} (${submittedInspectionId}) ignored. Current vehicle is ${state.currentVehicle}.`);
+        return;
+      }
+
+      if (result.success) {
+        showToast('Gate Entry Cleared! Official Pass Generated.', 'success');
+        showPrintModal(result.printedSlipData);
+        await evaluateCurrentVehicle();
+      } else {
+        if (result.alreadyAuthorized || (result.error && result.error.includes('ALREADY AUTHORIZED'))) {
+          showToast('Vehicle already received gate clearance for this arrival. Tap "Start New Visit" to test again.', 'info', 5000);
+          if (result.printedSlipData) {
+            showPrintModal(result.printedSlipData);
+          }
+        } else {
+          showToast(`Guard Approval Blocked: ${result.error}`, 'error', 5000);
+        }
+      }
+    } catch (err) {
+      showToast('Communication error with gate controller.', 'error');
     }
-  } catch (err) {
-    showToast('Communication error with gate controller.', 'error');
+  } finally {
+    isSubmittingApproval = false;
   }
 }
 
