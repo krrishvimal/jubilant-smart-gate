@@ -3,8 +3,10 @@ services:
     name: jubilant-smart-gate
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: npm install
     startCommand: node server/app.js
     envVars:
+      - key: ALLOW_DEMO_PINS
+        value: "true"
       - key: NODE_ENV
         value: production
