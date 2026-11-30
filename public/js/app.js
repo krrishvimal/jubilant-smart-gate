@@ -78,7 +78,7 @@ window.alert = function(msg) {
 const I18N = {
   en: {
     plant_caption: "Bhartiagram, Gajraula Plant • Gate #01 Logistics Terminal",
-    system_status: "HSE AI & GATE SYSTEM ONLINE",
+    system_status: "HSE SMART GATE SYSTEM ONLINE",
     tab_gate: "Gate Clearance & Camera Feed",
     tab_checklist: "Safety Checklist (39-Point)",
     tab_kiosk: "Driver Safety Kiosk",
@@ -172,7 +172,7 @@ const I18N = {
   },
   hi: {
     plant_caption: "भरतियाग्राम, गजरौला संयंत्र • गेट नं. 01 लॉजिस्टिक्स टर्मिनल",
-    system_status: "HSE AI एवं गेट सिस्टम ऑनलाइन",
+    system_status: "HSE स्मार्ट गेट सिस्टम ऑनलाइन",
     tab_gate: "गेट क्लीयरेंस एवं कैमरा दृश्य",
     tab_checklist: "सुरक्षा जाँच सूची (39 बिंदु)",
     tab_kiosk: "चालक सुरक्षा कियोस्क",
