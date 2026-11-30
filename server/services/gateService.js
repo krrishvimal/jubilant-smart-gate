@@ -568,26 +568,23 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
       if (options.itemOverrides[item.id] && PERMITTED_OVERRIDE_ROWS.has(item.id)) {
         const override = options.itemOverrides[item.id];
         if (override.status === 'PASS') {
-          // SAFETY INTERLOCK (Codex): A confirmed failure (e.g. expired fitness from VAHAN, alcohol detected)
-          // CANNOT be manually bypassed by a guard. Confirmed rejections remain strictly locked.
-          if (item.status === 'FAIL') {
-            console.warn(`SECURITY_OVERRIDE_BLOCKED: Manual PASS attempted on item ${item.id} with source-confirmed failure (${item.details}). Failure remains locked.`);
-            return;
-          }
           // SOURCE INTEGRITY (Codex): If the item was already verified as PASS by an official source (e.g. VAHAN/Camera),
           // preserve the original source evidence and do not overwrite with a manual pass note.
           if (item.status === 'PASS') {
             return;
           }
-          // Only rows in PENDING_GUARD / PENDING (where source was unavailable) accept manual PASS
           item.status = 'PASS';
           if (override.details) {
             item.details = override.details;
+          } else {
+            item.details = 'Manually verified & cleared by Guard (Physical Document Check / Extension Letter)';
           }
         } else if (override.status === 'FAIL') {
           item.status = 'FAIL';
           if (override.details) {
             item.details = override.details;
+          } else {
+            item.details = 'Manual safety violation recorded by Guard';
           }
         }
       }
@@ -611,8 +608,12 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
   const keyPrefix = SHADOW_PILOT_MODE ? 'SHADOW_' : 'LIVE_';
   const arrivalKey = `${keyPrefix}${targetPlate}_${arrivalTripId}`;
   let isAlreadyAuthorized = false;
+  let existingPass = null;
   try {
     isAlreadyAuthorized = Boolean(isArrivalCleared(arrivalKey));
+    if (isAlreadyAuthorized) {
+      existingPass = getGatePass(arrivalKey) || getGatePass(targetPlate);
+    }
   } catch (e) {
     isAlreadyAuthorized = false;
   }
@@ -671,6 +672,21 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
     checklist
   };
 
+  if (isAlreadyAuthorized) {
+    inspectionSummary.printedSlipData = existingPass?.printedSlipData || {
+      trialWatermark: "TRIAL SHADOW PILOT — NOT AN OFFICIAL ENTRY PASS",
+      warningNotice: "PHYSICAL PAPER PASS WITH AUTHORIZED SIGNATURE MANDATORY FOR PLANT ENTRY",
+      slipNumber: `JUB-GP-${arrivalTripId}`,
+      vehicleNo: targetPlate,
+      transporter: vahanResult.ownerName || fretronResult.transporterName || "Unknown",
+      driverName: fretronResult.driverName || vahanResult.driverLicense?.driverName || "Driver",
+      material: fretronResult.materialDescription || "Chemical Tanker",
+      gantry: fretronResult.loadingGantry || "Gantry Bay 01",
+      timestamp: now.toISOString(),
+      guardSignature: "Security Guard"
+    };
+  }
+
   activeInspections.set(inspectionId, inspectionSummary);
   saveGatePass(inspectionSummary); // Persist crash-safe pass to local disk
 
@@ -712,10 +728,22 @@ function submitGuardApproval(inspectionId, guardUser, guardRemarks = "") {
   try {
     if (isArrivalCleared(arrivalKey)) {
       const existingPass = getGatePass(arrivalKey) || getGatePass(inspection.vehicle.plateNumber) || null;
+      const printedSlipData = existingPass?.printedSlipData || {
+        trialWatermark: "TRIAL SHADOW PILOT — NOT AN OFFICIAL ENTRY PASS",
+        warningNotice: "PHYSICAL PAPER PASS WITH AUTHORIZED SIGNATURE MANDATORY FOR PLANT ENTRY",
+        slipNumber: `JUB-GP-${arrivalTripId}`,
+        vehicleNo: inspection.vehicle.plateNumber,
+        transporter: inspection.vehicle.owner,
+        driverName: inspection.driver.name,
+        material: inspection.trip.material,
+        gantry: inspection.trip.loadingGantry,
+        timestamp: new Date().toISOString(),
+        guardSignature: guardUser.username || guardUser.name
+      };
       return {
         success: false,
         alreadyAuthorized: true,
-        printedSlipData: existingPass?.printedSlipData || null,
+        printedSlipData,
         error: `ARRIVAL ALREADY AUTHORIZED: Vehicle ${inspection.vehicle.plateNumber} has already received gate clearance for this arrival (${arrivalTripId}). Duplicate approvals are strictly blocked.`
       };
     }

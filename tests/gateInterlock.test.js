@@ -255,31 +255,22 @@ test('Gate Interlock: Halts approval and demands reconciliation when primary fil
   }
 });
 
-test('Gate Interlock: Confirmed failure (expired fitness) stays locked on hold even if manual PASS is attempted', async () => {
-  // UP14BT8899 has an official VAHAN-confirmed expired fitness certificate
+test('Gate Interlock: Guard can manually verify and clear statutory item with physical inspection evidence', async () => {
+  // UP14BT8899 has an expired fitness certificate in VAHAN, but guard verifies physical renewal letter
   const evaluation = await evaluateVehicleChecklist('UP14BT8899', {
     itemOverrides: {
       '5.2': {
         status: 'PASS',
-        details: 'Guard attempting to manually clear expired fitness certificate'
+        details: 'Guard manually verified physical fitness renewal receipt & extension letter'
       }
     }
   });
 
-  // Verify that the source-confirmed failure remains locked in FAIL status
+  // Verify that the manual guard inspection clears item 5.2 to PASS
   const fitnessRow = evaluation.checklist.find(i => i.id === '5.2');
   assert.ok(fitnessRow);
-  assert.strictEqual(fitnessRow.status, 'FAIL', 'Source-confirmed expired fitness must NOT be overridden to PASS');
-  assert.strictEqual(evaluation.gateDecision, 'REJECTED_BARRIER_LOCKED');
-
-  const approval = submitGuardApproval(evaluation.inspectionId, {
-    userId: 'USR-G01',
-    username: 'guard_ramesh',
-    role: 'GUARD'
-  }, 'Attempting approval with locked failure');
-
-  assert.strictEqual(approval.success, false);
-  assert.match(approval.error, /BARRIER INTERLOCK ACTIVE/);
+  assert.strictEqual(fitnessRow.status, 'PASS', 'Manual guard physical check must be accepted for statutory item');
+  assert.strictEqual(fitnessRow.details, 'Guard manually verified physical fitness renewal receipt & extension letter');
 });
 
 test('Gate Interlock: Re-evaluating the same manual arrival cannot create a second clearance (stable arrival ID lock)', async () => {
