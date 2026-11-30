@@ -1010,7 +1010,7 @@ let currentEvaluationRequestId = 0;
 /**
  * Load & Inspect Vehicle
  */
-function loadVehiclePreset(plateNo) {
+function loadVehiclePreset(plateNo, isNewArrival = true) {
   const normalized = plateNo ? plateNo.trim().toUpperCase() : '';
   if (!normalized) return;
 
@@ -1031,7 +1031,7 @@ function loadVehiclePreset(plateNo) {
   // Immediately render loading placeholder & disable approval button
   renderLoadingOrFailedState(normalized, null);
 
-  evaluateCurrentVehicle();
+  evaluateCurrentVehicle({ newArrival: isNewArrival });
   showToast(`Loaded Tanker ${normalized} • Running Automated ANPR & VAHAN Evaluation`, 'info', 3000);
 }
 
@@ -1262,7 +1262,7 @@ function renderInspectionUI(inspection) {
         const slip = inspection.printedSlipData || {
           trialWatermark: 'TRIAL SHADOW PILOT — NOT AN OFFICIAL ENTRY PASS',
           slipNumber: `JUB-GP-${inspection.trip?.fretronTripNo || Date.now().toString().slice(-6)}`,
-          timestamp: new Date().toISOString(),
+          timestamp: inspection.printedSlipData?.timestamp || inspection.timestamp || new Date().toISOString(),
           vehicleNo: inspection.vehicle?.plateNumber || state.currentVehicle,
           driverName: inspection.driver?.name || 'Driver',
           material: inspection.trip?.material || 'Chemical Tanker',
@@ -1345,12 +1345,12 @@ async function handleGuardApproval() {
       return;
     }
 
-    // If the vehicle was ALREADY authorized, immediately show the gate pass slip modal!
+    // If the vehicle was ALREADY authorized on this arrival visit, show the original saved slip!
     if (state.activeInspection.gateDecision === 'ENTRY_AUTHORIZED' || state.activeInspection.isAlreadyAuthorized) {
       const slip = state.activeInspection.printedSlipData || {
         trialWatermark: 'TRIAL SHADOW PILOT — NOT AN OFFICIAL ENTRY PASS',
         slipNumber: `JUB-GP-${state.activeInspection.trip?.fretronTripNo || Date.now().toString().slice(-6)}`,
-        timestamp: new Date().toISOString(),
+        timestamp: state.activeInspection.printedSlipData?.timestamp || state.activeInspection.timestamp || new Date().toISOString(),
         vehicleNo: state.activeInspection.vehicle?.plateNumber || state.currentVehicle,
         driverName: state.activeInspection.driver?.name || 'Driver',
         material: state.activeInspection.trip?.material || 'Chemical Tanker',

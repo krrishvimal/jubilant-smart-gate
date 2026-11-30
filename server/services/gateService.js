@@ -604,7 +604,11 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
   const hasAuthorizedTrip = fretronResult.hasActiveTrip || (options.itemOverrides && options.itemOverrides['1'] && options.itemOverrides['1'].status === 'PASS');
   const isBarrierLocked = criticalFailures.length > 0 || (!hasAuthorizedTrip && !fretronResult.unableToVerify);
 
-  const arrivalTripId = fretronResult?.fretronTripNo || arrivalId || inspectionId;
+  // Enterprise Single-Trip Inward Clearance Key:
+  // Each inward arrival visit has a unique clearance boundary.
+  const arrivalTripId = (options.newArrival && arrivalId)
+    ? `${fretronResult?.fretronTripNo || 'TRIP'}_${arrivalId}`
+    : (fretronResult?.fretronTripNo || arrivalId || inspectionId);
   const keyPrefix = SHADOW_PILOT_MODE ? 'SHADOW_' : 'LIVE_';
   const arrivalKey = `${keyPrefix}${targetPlate}_${arrivalTripId}`;
   let isAlreadyAuthorized = false;
@@ -682,7 +686,7 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
       driverName: fretronResult.driverName || vahanResult.driverLicense?.driverName || "Driver",
       material: fretronResult.materialDescription || "Chemical Tanker",
       gantry: fretronResult.loadingGantry || "Gantry Bay 01",
-      timestamp: now.toISOString(),
+      timestamp: existingPass?.printedSlipData?.timestamp || existingPass?.timestamp || existingPass?.guardApproval?.timestamp || now.toISOString(),
       guardSignature: "Security Guard"
     };
   }
