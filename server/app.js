@@ -12,10 +12,13 @@ const { resolveSiteSigningSecret, createSessionToken, verifySessionToken, maskPh
 const { processCameraCapture, validateIndianPlate } = require('./services/anprService');
 const { evaluateVehicleChecklist, submitGuardApproval, activeInspections } = require('./services/gateService');
 const { getAuditEntries, verifyLedgerIntegrity } = require('./services/auditService');
-const { loadGuardRoster, saveGuardRoster, getAllGatePasses } = require('./services/storageService');
+const { loadGuardRoster, saveGuardRoster, getAllGatePasses, clearStorage } = require('./services/storageService');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+
+// Live in-memory cache of latest ANPR detection event from camera or Matrix VMS
+let latestAnprDetection = null;
 
 /**
  * Security Headers
@@ -31,7 +34,7 @@ function setSecurityHeaders(res) {
 }
 
 /**
- * Helper to parse JSON body
+ * Helper to parse JSON or URL-encoded body
  */
 function parseJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -47,6 +50,13 @@ function parseJsonBody(req) {
       try {
         resolve(JSON.parse(body));
       } catch (err) {
+        try {
+          const qs = require('node:querystring');
+          const parsed = qs.parse(body);
+          if (parsed && Object.keys(parsed).length > 0) {
+            return resolve(parsed);
+          }
+        } catch (_) {}
         reject(new Error('Invalid JSON format'));
       }
     });
@@ -352,19 +362,50 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 2. Camera ANPR Trigger (Simulates Camera capturing a number plate)
-  if (pathname === '/api/camera/trigger' && req.method === 'POST') {
+  // 2. Camera ANPR Trigger & Matrix SATATYA SAMAS Webhook Receiver
+  if ((pathname === '/api/camera/trigger' || pathname === '/api/webhook/matrix-anpr') && (req.method === 'POST' || req.method === 'GET')) {
     try {
-      const { plateNumber, cameraMetadata } = await parseJsonBody(req);
-      if (!plateNumber) {
-        return sendJson(res, 400, { success: false, error: 'plateNumber is required' });
+      let payload = {};
+      if (req.method === 'POST') {
+        payload = await parseJsonBody(req);
+      }
+      
+      const rawPlate = payload.plateNumber || payload.plate || payload.numberPlate ||
+                       payload.vehicleNo || payload.licensePlate || payload.vehicle_number ||
+                       payload.text || query.plate || query.plateNumber || query.vehicleNo || query.plate_number;
+
+      if (!rawPlate) {
+        return sendJson(res, 400, {
+          success: false,
+          error: 'plateNumber is required (supported keys: plateNumber, plate, vehicleNo, numberPlate, licensePlate)'
+        });
       }
 
-      const anprResult = processCameraCapture(plateNumber, cameraMetadata);
-      return sendJson(res, 200, { success: true, anprResult });
+      const cameraMetadata = payload.cameraMetadata || {
+        id: payload.cameraName || payload.cameraId || 'MATRIX-SATATYA-5MP-LANE1',
+        location: payload.location || 'Gate #01 Inward Terminal'
+      };
+
+      const anprResult = processCameraCapture(rawPlate, cameraMetadata);
+      latestAnprDetection = anprResult;
+
+      return sendJson(res, 200, {
+        success: true,
+        status: 'RECEIVED',
+        vendor: 'MATRIX_SATATYA_SAMAS_ANPR1',
+        anprResult
+      });
     } catch (err) {
       return sendJson(res, 400, { success: false, error: err.message });
     }
+  }
+
+  // 2.1 Get Latest Live ANPR Detection
+  if (pathname === '/api/camera/latest-detection' && req.method === 'GET') {
+    return sendJson(res, 200, {
+      success: true,
+      detection: latestAnprDetection || null
+    });
   }
 
   // 3. Evaluate Vehicle 25-Point Checklist (Protected by Workstation Session)
@@ -448,6 +489,21 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/audit/verify' && req.method === 'GET') {
     const verification = verifyLedgerIntegrity();
     return sendJson(res, 200, { success: true, verification });
+  }
+
+  // 6.1 System: Reset/Clear Entire Database (Gate Passes, Cleared Arrivals, Sessions, Audit Ledger)
+  if ((pathname === '/api/system/reset-database' || pathname === '/api/admin/clear-database') && (req.method === 'POST' || req.method === 'GET')) {
+    try {
+      clearStorage();
+      activeInspections.clear();
+      return sendJson(res, 200, {
+        success: true,
+        message: 'DATABASE_CLEARED_SUCCESSFULLY: All gate passes, arrival locks, and audit entries have been cleared to fresh state.',
+        timestamp: new Date().toISOString()
+      });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
   }
 
   // 7. System Health & Gateway Status

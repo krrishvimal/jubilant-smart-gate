@@ -367,3 +367,22 @@ function escapeHtml(str) {
   return String(str || '').replace(/[&<>'"]/g, 
     tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
 }
+
+async function resetDatabaseRecords() {
+  if (!confirm('Are you sure you want to clear all test gate passes, arrival locks, and audit logs? This action cannot be undone.')) {
+    return;
+  }
+  try {
+    const res = await fetch('/api/system/reset-database', { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      alert('Database cleared successfully! Gate terminal is now in fresh state.');
+      loadGatePasses();
+      loadAuditLedger();
+    } else {
+      alert('Failed to clear database: ' + (data.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Error connecting to server: ' + err.message);
+  }
+}

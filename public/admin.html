@@ -220,7 +220,10 @@
             <h3>Live Gate #01 Tanker Clearances & Security Passes</h3>
             <p>Real-time log of commercial tankers inspected and cleared through Gate #01.</p>
           </div>
-          <button class="btn-refresh" onclick="loadGatePasses()">&#8635; Refresh Stream</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-refresh" onclick="loadGatePasses()">&#8635; Refresh Stream</button>
+            <button class="btn-refresh" onclick="resetDatabaseRecords()" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">&#128465; Clear Test Records</button>
+          </div>
         </div>
 
         <div class="table-responsive">

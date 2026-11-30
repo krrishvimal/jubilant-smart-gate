@@ -32,21 +32,17 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 function clearStorage() {
-  if (fs.existsSync(PASSES_FILE)) {
-    try { fs.unlinkSync(PASSES_FILE); } catch (_) {}
-  }
-  if (fs.existsSync(AUDIT_FILE)) {
-    try { fs.unlinkSync(AUDIT_FILE); } catch (_) {}
-  }
-  if (fs.existsSync(ARRIVALS_FILE)) {
-    try { fs.unlinkSync(ARRIVALS_FILE); } catch (_) {}
-  }
-  const backupFile = `${ARRIVALS_FILE}.bak`;
-  if (fs.existsSync(backupFile)) {
-    try { fs.unlinkSync(backupFile); } catch (_) {}
-  }
-  if (fs.existsSync(SESSIONS_FILE)) {
-    try { fs.unlinkSync(SESSIONS_FILE); } catch (_) {}
+  try {
+    atomicWriteJson(PASSES_FILE, []);
+    atomicWriteJson(AUDIT_FILE, []);
+    atomicWriteJson(ARRIVALS_FILE, []);
+    atomicWriteJson(SESSIONS_FILE, {});
+    const backupFile = `${ARRIVALS_FILE}.bak`;
+    if (fs.existsSync(backupFile)) {
+      try { fs.unlinkSync(backupFile); } catch (_) {}
+    }
+  } catch (err) {
+    console.error('Failed to clear storage atomically:', err.message);
   }
 }
 

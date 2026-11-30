@@ -629,6 +629,12 @@ async function evaluateVehicleChecklist(plateInput, options = {}) {
     overallGateDecision = "PENDING_GUARD_CONFIRMATION";
   }
 
+  // CRITICAL SAFETY INTERLOCK: If ANY checklist item is PENDING or FAIL on this inspection,
+  // this active inspection CANNOT be considered authorized or cleared!
+  if (pendingItems.length > 0 || failedItems.length > 0) {
+    isAlreadyAuthorized = false;
+  }
+
   const inspectionSummary = {
     inspectionId,
     arrivalId,
