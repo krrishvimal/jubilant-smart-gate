@@ -116,7 +116,8 @@ async function queryVahanDatabase(plateInput) {
   const isTest = process.env.NODE_ENV === 'test' ||
                  process.env.npm_lifecycle_event === 'test' ||
                  process.argv.some(a => a.includes('test'));
-  const allowMock = isTest || process.env.USE_MOCK_DATA === 'true' || process.env.RENDER === 'true' || process.env.ALLOW_DEMO_PINS === 'true';
+  const allowMock = process.env.DISABLE_MOCK_DATA !== 'true' &&
+                    (!process.env.VAHAN_API_KEY || process.env.USE_MOCK_DATA === 'true' || isTest || process.env.RENDER === 'true');
 
   if (!record && allowMock) {
     record = mockVahanDb[normalizedPlate];

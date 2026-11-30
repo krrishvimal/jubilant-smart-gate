@@ -768,6 +768,7 @@ body {
 
 .direct-search-box.full-width .search-input-wrapper input {
   width: 100%;
+  min-width: 260px;
   padding: 10px 14px 10px 40px;
 }
 

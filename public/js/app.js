@@ -289,6 +289,14 @@ function setLanguage(lang) {
     }
   });
 
+  // Update Search input placeholder dynamically
+  const plateInput = document.getElementById('manualPlateInput');
+  if (plateInput) {
+    plateInput.placeholder = (lang === 'hi')
+      ? 'गाड़ी नं. या Trip ID (उदा. GJ16AV7807 / 000092731)...'
+      : 'Plate No. or Trip ID (e.g. GJ16AV7807 / 000092731)...';
+  }
+
   // Re-render checklist with appropriate language emphasis
   if (state.activeInspection) {
     renderInspectionUI(state.activeInspection);

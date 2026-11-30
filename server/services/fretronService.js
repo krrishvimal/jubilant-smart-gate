@@ -7,10 +7,16 @@ const mockFretronDb = require('../data/mockFretronDb');
 const { normalizePlateNumber } = require('./anprService');
 
 function isMockAllowed() {
-  const isTestEnv = process.env.NODE_ENV === 'test' ||
-                    process.env.npm_lifecycle_event === 'test' ||
-                    process.argv.some(a => a.includes('test'));
-  return isTestEnv || process.env.USE_MOCK_DATA === 'true' || process.env.RENDER === 'true' || process.env.ALLOW_DEMO_PINS === 'true';
+  // If explicitly disabled via DISABLE_MOCK_DATA === 'true', disallow mock
+  if (process.env.DISABLE_MOCK_DATA === 'true') {
+    return false;
+  }
+  // If a live commercial Fretron API key is configured, disallow mock unless explicitly requested
+  if (process.env.FRETRON_API_KEY && process.env.USE_MOCK_DATA !== 'true') {
+    return false;
+  }
+  // In development, testing, trial pilot, or Render cloud, local database is always permitted
+  return true;
 }
 
 /**
