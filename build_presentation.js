@@ -77,9 +77,18 @@ async function generatePresentation() {
     const slide = pres.addSlide();
     slide.background = { color: C.bg };
 
+    // Official Jubilant Logo
+    const logoPath = path.join(__dirname, 'public', 'images', 'jubilant_logo_dark.png');
+    if (fs.existsSync(logoPath)) {
+      slide.addImage({
+        path: logoPath,
+        x: 7.4, y: 0.45, w: 1.8, h: 1.35
+      });
+    }
+
     // Brand tag
     slide.addText('AANCHAL COMPUTERS LTD  •  PROJECT OVERVIEW & DEMO GUIDE', {
-      x: 0.8, y: 0.6, w: 8.4, h: 0.3,
+      x: 0.8, y: 0.6, w: 6.4, h: 0.3,
       fontSize: 10, bold: true, color: C.sky, fontFace: 'Arial'
     });
 
