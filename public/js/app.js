@@ -1270,21 +1270,43 @@ function renderInspectionUI(inspection) {
         };
         showPrintModal(slip);
       };
-    } else if (inspection.gateDecision === 'REJECTED_BARRIER_LOCKED') {
+    } else if (inspection.gateDecision === 'REJECTED_BARRIER_LOCKED' || (inspection.checklistStats && inspection.checklistStats.failedCount > 0)) {
       btnApprove.disabled = true;
       btnApprove.style.opacity = '0.45';
       btnApprove.style.cursor = 'not-allowed';
-      btnApprove.style.background = '';
+      btnApprove.style.background = '#475569';
       btnApprove.innerHTML = `<span class="btn-icon">&#128274;</span> <span>${isHi ? 'प्रवेश अस्वीकृत • सुरक्षा उल्लंघन' : 'APPROVAL LOCKED • VIOLATION DETECTED'}</span>`;
       btnApprove.title = 'Approval disabled: Critical safety violation detected';
-      btnApprove.onclick = handleGuardApproval;
+      btnApprove.onclick = () => {
+        showToast(isHi ? 'सुरक्षा उल्लंघन: जब तक सभी उल्लंघन दूर नहीं होते, गेट पास जारी नहीं हो सकता।' : 'Safety Violation: Cannot issue gate pass while critical violations exist.', 'error');
+      };
+    } else if (inspection.checklistStats && inspection.checklistStats.pendingCount > 0) {
+      // STRICT SAFETY INTERLOCK: Keep disabled until guard completes 100% of checklist!
+      btnApprove.disabled = true;
+      btnApprove.style.opacity = '0.55';
+      btnApprove.style.cursor = 'not-allowed';
+      btnApprove.style.background = '#334155';
+      btnApprove.innerHTML = `<span class="btn-icon">&#128274;</span> <span>${isHi ? `प्रवेश लॉक • जाँच लंबित (${inspection.checklistStats.pendingCount})` : `LOCKED • CHECKS PENDING (${inspection.checklistStats.pendingCount})`}</span>`;
+      btnApprove.title = isHi 
+        ? `प्रवेश अधिकृत करने के लिए चेकलिस्ट के सभी बिंदु 100% पास होने चाहिए। अभी ${inspection.checklistStats.pendingCount} बिंदु लंबित हैं।` 
+        : `Cannot authorize: ${inspection.checklistStats.pendingCount} check(s) still pending. Complete checklist to 100% first.`;
+      btnApprove.onclick = () => {
+        showToast(
+          isHi 
+            ? `🔒 सुरक्षा लॉक: अभी ${inspection.checklistStats.pendingCount} जाँच बिंदु लंबित हैं। कृपया पहले चेकलिस्ट 100% पूरी करें।` 
+            : `🔒 APPROVAL LOCKED: ${inspection.checklistStats.pendingCount} check(s) pending. Complete all checks to 100% before authorizing entry.`,
+          'warning',
+          4500
+        );
+      };
     } else {
+      // 100% COMPLIANT: All 39 points verified, 0 pending, 0 failed!
       btnApprove.disabled = false;
       btnApprove.style.opacity = '1';
       btnApprove.style.cursor = 'pointer';
-      btnApprove.style.background = '';
+      btnApprove.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
       btnApprove.innerHTML = `<span class="btn-icon">&#10004;</span> <span id="i18n_btn_approve">${isHi ? 'प्रवेश अधिकृत करें एवं बैरियर उठाएं' : 'Authorize Entry & Raise Barrier'}</span>`;
-      btnApprove.title = 'Authorize Entry & Raise Barrier';
+      btnApprove.title = '100% Checklist Verified. Tap to authorize entry and raise barrier.';
       btnApprove.onclick = handleGuardApproval;
     }
   }
@@ -1351,19 +1373,31 @@ async function handleGuardApproval() {
       return;
     }
 
-    // If any items are in PENDING_GUARD and NO items are in FAIL,
-    // the guard's approval automatically records guard verification of all physical checks!
-    const hasFailures = state.activeInspection.checklist.some(i => i.status === 'FAIL');
-    if (!hasFailures) {
-      const hasPending = state.activeInspection.checklist.some(i => i.status === 'PENDING_GUARD' || i.status === 'PENDING');
-      if (hasPending) {
-        state.friskingDone = true;
-        state.alcoholTested = true;
-        state.mobileDeposited = true;
-        state.briefingAcknowledged = true;
-        verifyAllPhysicalChecks();
-        await evaluateCurrentVehicle();
-      }
+    const isHi = (state.currentLanguage === 'hi');
+
+    // STRICT SAFETY CHECK: Verify that NO items are FAIL and NO items are PENDING!
+    const pendingItems = state.activeInspection.checklist.filter(i => i.status === 'PENDING_GUARD' || i.status === 'PENDING');
+    if (pendingItems.length > 0) {
+      showToast(
+        isHi
+          ? `🔒 प्रवेश अस्वीकृत: अभी ${pendingItems.length} सुरक्षा बिंदु लंबित हैं। कृपया पहले चेकलिस्ट 100% पूरी करें।`
+          : `🔒 APPROVAL BLOCKED: ${pendingItems.length} mandatory checklist item(s) still pending. Complete all checks to 100% first.`,
+        'warning',
+        5000
+      );
+      return;
+    }
+
+    const failedItems = state.activeInspection.checklist.filter(i => i.status === 'FAIL');
+    if (failedItems.length > 0) {
+      showToast(
+        isHi
+          ? `🔒 प्रवेश अस्वीकृत: वाहन में ${failedItems.length} सुरक्षा उल्लंघन मौजूद हैं।`
+          : `🔒 APPROVAL BLOCKED: Vehicle has ${failedItems.length} unresolved safety violation(s).`,
+        'error',
+        5000
+      );
+      return;
     }
 
     // Bind this approval submission to the active vehicle and visit session (Codex race-condition lock)
